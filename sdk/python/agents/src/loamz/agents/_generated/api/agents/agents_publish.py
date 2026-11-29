@@ -7,7 +7,7 @@ import httpx2
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.problem import Problem
-from ...models.publish import Publish
+from ...models.publish_agent import PublishAgent
 from ...types import Response
 
 
@@ -15,7 +15,7 @@ def _get_kwargs(
     ws: str,
     id: str,
     *,
-    body: Publish,
+    body: PublishAgent,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -79,7 +79,7 @@ def sync_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Publish,
+    body: PublishAgent,
 ) -> Response[Any | Problem]:
     """Publish a version for the workspace to talk to, or with version 0 take the agent back. The agent's
     owner or a workspace admin.
@@ -87,7 +87,7 @@ def sync_detailed(
     Args:
         ws (str):
         id (str):
-        body (Publish):
+        body (PublishAgent):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -115,7 +115,7 @@ def sync(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Publish,
+    body: PublishAgent,
 ) -> Any | Problem | None:
     """Publish a version for the workspace to talk to, or with version 0 take the agent back. The agent's
     owner or a workspace admin.
@@ -123,7 +123,7 @@ def sync(
     Args:
         ws (str):
         id (str):
-        body (Publish):
+        body (PublishAgent):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -146,7 +146,7 @@ async def asyncio_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Publish,
+    body: PublishAgent,
 ) -> Response[Any | Problem]:
     """Publish a version for the workspace to talk to, or with version 0 take the agent back. The agent's
     owner or a workspace admin.
@@ -154,7 +154,7 @@ async def asyncio_detailed(
     Args:
         ws (str):
         id (str):
-        body (Publish):
+        body (PublishAgent):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -180,7 +180,7 @@ async def asyncio(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Publish,
+    body: PublishAgent,
 ) -> Any | Problem | None:
     """Publish a version for the workspace to talk to, or with version 0 take the agent back. The agent's
     owner or a workspace admin.
@@ -188,7 +188,7 @@ async def asyncio(
     Args:
         ws (str):
         id (str):
-        body (Publish):
+        body (PublishAgent):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

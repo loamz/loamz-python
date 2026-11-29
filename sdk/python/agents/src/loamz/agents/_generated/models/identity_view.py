@@ -6,27 +6,27 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="Publish")
+T = TypeVar("T", bound="IdentityView")
 
 
 @_attrs_define
-class Publish:
+class IdentityView:
     """
     Attributes:
-        version (int): The version to publish, or 0 to take the agent back from the workspace.
+        configured (bool): Whether the workspace's workflows can read data.
     """
 
-    version: int
+    configured: bool
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        version = self.version
+        configured = self.configured
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "version": version,
+                "configured": configured,
             }
         )
 
@@ -35,14 +35,14 @@ class Publish:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        version = d.pop("version")
+        configured = d.pop("configured")
 
-        publish = cls(
-            version=version,
+        identity_view = cls(
+            configured=configured,
         )
 
-        publish.additional_properties = d
-        return publish
+        identity_view.additional_properties = d
+        return identity_view
 
     @property
     def additional_keys(self) -> list[str]:

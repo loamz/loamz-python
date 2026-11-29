@@ -6,11 +6,11 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="SavedVersion")
+T = TypeVar("T", bound="SavedAgentVersion")
 
 
 @_attrs_define
-class SavedVersion:
+class SavedAgentVersion:
     """
     Attributes:
         version (int):
@@ -37,12 +37,12 @@ class SavedVersion:
         d = dict(src_dict)
         version = d.pop("version")
 
-        saved_version = cls(
+        saved_agent_version = cls(
             version=version,
         )
 
-        saved_version.additional_properties = d
-        return saved_version
+        saved_agent_version.additional_properties = d
+        return saved_agent_version
 
     @property
     def additional_keys(self) -> list[str]:

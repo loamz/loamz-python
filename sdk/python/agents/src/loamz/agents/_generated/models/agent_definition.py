@@ -8,11 +8,11 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
-T = TypeVar("T", bound="Definition")
+T = TypeVar("T", bound="AgentDefinition")
 
 
 @_attrs_define
-class Definition:
+class AgentDefinition:
     """The definition of a version.
 
     Attributes:
@@ -70,15 +70,15 @@ class Definition:
 
         tools = cast(list[str], d.pop("tools", UNSET))
 
-        definition = cls(
+        agent_definition = cls(
             instructions=instructions,
             catalogs=catalogs,
             knowledge=knowledge,
             tools=tools,
         )
 
-        definition.additional_properties = d
-        return definition
+        agent_definition.additional_properties = d
+        return agent_definition
 
     @property
     def additional_keys(self) -> list[str]:

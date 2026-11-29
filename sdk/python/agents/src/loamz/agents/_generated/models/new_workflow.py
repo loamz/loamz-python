@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.definition import Definition
+    from ..models.workflow_definition import WorkflowDefinition
 
 
 T = TypeVar("T", bound="NewWorkflow")
@@ -17,11 +17,11 @@ T = TypeVar("T", bound="NewWorkflow")
 class NewWorkflow:
     """
     Attributes:
-        definition (Definition): The definition of a version.
+        definition (WorkflowDefinition):
         name (str): Unique in the workspace.
     """
 
-    definition: Definition
+    definition: WorkflowDefinition
     name: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -43,10 +43,10 @@ class NewWorkflow:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.definition import Definition
+        from ..models.workflow_definition import WorkflowDefinition
 
         d = dict(src_dict)
-        definition = Definition.from_dict(d.pop("definition"))
+        definition = WorkflowDefinition.from_dict(d.pop("definition"))
 
         name = d.pop("name")
 

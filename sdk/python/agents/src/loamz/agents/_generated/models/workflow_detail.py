@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
-    from ..models.definition import Definition
+    from ..models.workflow_definition import WorkflowDefinition
 
 
 T = TypeVar("T", bound="WorkflowDetail")
@@ -26,7 +26,7 @@ class WorkflowDetail:
         name (str):
         published_version (int): The version people run; 0 when none is published.
         updated_ms (int):
-        definition (Definition | None | Unset):
+        definition (None | Unset | WorkflowDefinition):
     """
 
     created_ms: int
@@ -36,11 +36,11 @@ class WorkflowDetail:
     name: str
     published_version: int
     updated_ms: int
-    definition: Definition | None | Unset = UNSET
+    definition: None | Unset | WorkflowDefinition = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.definition import Definition
+        from ..models.workflow_definition import WorkflowDefinition
 
         created_ms = self.created_ms
 
@@ -59,7 +59,7 @@ class WorkflowDetail:
         definition: dict[str, Any] | None | Unset
         if isinstance(self.definition, Unset):
             definition = UNSET
-        elif isinstance(self.definition, Definition):
+        elif isinstance(self.definition, WorkflowDefinition):
             definition = self.definition.to_dict()
         else:
             definition = self.definition
@@ -84,7 +84,7 @@ class WorkflowDetail:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.definition import Definition
+        from ..models.workflow_definition import WorkflowDefinition
 
         d = dict(src_dict)
         created_ms = d.pop("created_ms")
@@ -101,7 +101,7 @@ class WorkflowDetail:
 
         updated_ms = d.pop("updated_ms")
 
-        def _parse_definition(data: object) -> Definition | None | Unset:
+        def _parse_definition(data: object) -> None | Unset | WorkflowDefinition:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -109,12 +109,12 @@ class WorkflowDetail:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                definition_type_0 = Definition.from_dict(data)
+                definition_type_0 = WorkflowDefinition.from_dict(data)
 
                 return definition_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Definition | None | Unset, data)
+            return cast(None | Unset | WorkflowDefinition, data)
 
         definition = _parse_definition(d.pop("definition", UNSET))
 

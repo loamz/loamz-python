@@ -7,7 +7,7 @@ import httpx2
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.problem import Problem
-from ...models.publish import Publish
+from ...models.publish_workflow import PublishWorkflow
 from ...types import Response
 
 
@@ -15,7 +15,7 @@ def _get_kwargs(
     ws: str,
     id: str,
     *,
-    body: Publish,
+    body: PublishWorkflow,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -79,7 +79,7 @@ def sync_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Publish,
+    body: PublishWorkflow,
 ) -> Response[Any | Problem]:
     """Publish a version for the workspace to run, or with version 0 take the workflow back. Only the
     person who made it.
@@ -87,7 +87,7 @@ def sync_detailed(
     Args:
         ws (str):
         id (str):
-        body (Publish):
+        body (PublishWorkflow):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -115,7 +115,7 @@ def sync(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Publish,
+    body: PublishWorkflow,
 ) -> Any | Problem | None:
     """Publish a version for the workspace to run, or with version 0 take the workflow back. Only the
     person who made it.
@@ -123,7 +123,7 @@ def sync(
     Args:
         ws (str):
         id (str):
-        body (Publish):
+        body (PublishWorkflow):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -146,7 +146,7 @@ async def asyncio_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Publish,
+    body: PublishWorkflow,
 ) -> Response[Any | Problem]:
     """Publish a version for the workspace to run, or with version 0 take the workflow back. Only the
     person who made it.
@@ -154,7 +154,7 @@ async def asyncio_detailed(
     Args:
         ws (str):
         id (str):
-        body (Publish):
+        body (PublishWorkflow):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -180,7 +180,7 @@ async def asyncio(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Publish,
+    body: PublishWorkflow,
 ) -> Any | Problem | None:
     """Publish a version for the workspace to run, or with version 0 take the workflow back. Only the
     person who made it.
@@ -188,7 +188,7 @@ async def asyncio(
     Args:
         ws (str):
         id (str):
-        body (Publish):
+        body (PublishWorkflow):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

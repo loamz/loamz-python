@@ -15,7 +15,7 @@ from collections.abc import AsyncIterator, Iterator
 import httpx
 
 from loamz.agents import events
-from loamz.agents._generated.models import NewAgent, NewThread, Publish
+from loamz.agents._generated.models import NewAgent, NewThread, PublishAgent
 from loamz.agents.events import Event
 from loamz.core.credentials import TokenSource
 from loamz.core.operations import AsyncOperations, Operations
@@ -173,7 +173,7 @@ class Agent:
                 setattr(body, field, value)
         made = client.api.agents_create(workspace, body=body)
         if publish:
-            client.api.agents_publish(workspace, made.id, body=Publish(version=1))
+            client.api.agents_publish(workspace, made.id, body=PublishAgent(version=1))
         return cls(client, workspace, made.id)
 
     def ask(self, text: str, *, thread: str | None = None) -> str:

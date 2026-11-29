@@ -6,9 +6,9 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.new_message import NewMessage
 from ...models.problem import Problem
 from ...models.published import Published
+from ...models.topic_message import TopicMessage
 from ...types import Response
 
 
@@ -16,7 +16,7 @@ def _get_kwargs(
     ws: str,
     topic: str,
     *,
-    body: NewMessage,
+    body: TopicMessage,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -81,14 +81,14 @@ def sync_detailed(
     topic: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewMessage,
+    body: TopicMessage,
 ) -> Response[Problem | Published]:
     """Publish a message to a topic. Every workflow that listens to it starts a run.
 
     Args:
         ws (str):
         topic (str):
-        body (NewMessage): What the person says.
+        body (TopicMessage):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -116,14 +116,14 @@ def sync(
     topic: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewMessage,
+    body: TopicMessage,
 ) -> Problem | Published | None:
     """Publish a message to a topic. Every workflow that listens to it starts a run.
 
     Args:
         ws (str):
         topic (str):
-        body (NewMessage): What the person says.
+        body (TopicMessage):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -146,14 +146,14 @@ async def asyncio_detailed(
     topic: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewMessage,
+    body: TopicMessage,
 ) -> Response[Problem | Published]:
     """Publish a message to a topic. Every workflow that listens to it starts a run.
 
     Args:
         ws (str):
         topic (str):
-        body (NewMessage): What the person says.
+        body (TopicMessage):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -179,14 +179,14 @@ async def asyncio(
     topic: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewMessage,
+    body: TopicMessage,
 ) -> Problem | Published | None:
     """Publish a message to a topic. Every workflow that listens to it starts a run.
 
     Args:
         ws (str):
         topic (str):
-        body (NewMessage): What the person says.
+        body (TopicMessage):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
