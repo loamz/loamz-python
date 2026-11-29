@@ -16,6 +16,8 @@ dev = ["ruff>=0.15.0", "import-linter>=2.11", "pytest>=9.0", "pytest-asyncio>=1.
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+# Made by contracts/generate.sh from the API descriptions; never edited by hand.
+extend-exclude = ["**/_generated"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]

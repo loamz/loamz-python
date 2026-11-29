@@ -1,6 +1,7 @@
-"""Client for Loamz Agents (see `AgentsClient`); asyncio users import `loamz.agents.aio`."""
+"""Client for Loamz Agents: `AgentsClient` (and `loamz.agents.aio` for asyncio), `Agent`, and the generated models in
+`loamz.agents.models`."""
 
-from loamz.agents.client import AgentsClient, AsyncAgentsClient
-from loamz.agents.models import RunEvent
+from loamz.agents.client import Agent, AgentsClient, AsyncAgentsClient
+from loamz.agents.events import Event
 
-__all__ = ["AgentsClient", "AsyncAgentsClient", "RunEvent"]
+__all__ = ["Agent", "AgentsClient", "AsyncAgentsClient", "Event"]

@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, Self, TypeVar
+
+from attrs import define as _attrs_define
+from attrs import field as _attrs_field
+
+T = TypeVar("T", bound="AgentView")
+
+
+@_attrs_define
+class AgentView:
+    """An agent, as the list shows it.
+
+    Attributes:
+        created_ms (int):
+        id (str):
+        latest_version (int): The newest version saved (only the owner sees what is newer than the published one).
+        mine (bool): Whether the caller made it.
+        name (str):
+        published_version (int): The version the workspace talks to; 0 when none is published.
+        updated_ms (int):
+    """
+
+    created_ms: int
+    id: str
+    latest_version: int
+    mine: bool
+    name: str
+    published_version: int
+    updated_ms: int
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        created_ms = self.created_ms
+
+        id = self.id
+
+        latest_version = self.latest_version
+
+        mine = self.mine
+
+        name = self.name
+
+        published_version = self.published_version
+
+        updated_ms = self.updated_ms
+
+        field_dict: dict[str, Any] = {}
+        field_dict.update(self.additional_properties)
+        field_dict.update(
+            {
+                "created_ms": created_ms,
+                "id": id,
+                "latest_version": latest_version,
+                "mine": mine,
+                "name": name,
+                "published_version": published_version,
+                "updated_ms": updated_ms,
+            }
+        )
+
+        return field_dict
+
+    @classmethod
+    def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        d = dict(src_dict)
+        created_ms = d.pop("created_ms")
+
+        id = d.pop("id")
+
+        latest_version = d.pop("latest_version")
+
+        mine = d.pop("mine")
+
+        name = d.pop("name")
+
+        published_version = d.pop("published_version")
+
+        updated_ms = d.pop("updated_ms")
+
+        agent_view = cls(
+            created_ms=created_ms,
+            id=id,
+            latest_version=latest_version,
+            mine=mine,
+            name=name,
+            published_version=published_version,
+            updated_ms=updated_ms,
+        )
+
+        agent_view.additional_properties = d
+        return agent_view
+
+    @property
+    def additional_keys(self) -> list[str]:
+        return list(self.additional_properties.keys())
+
+    def __getitem__(self, key: str) -> Any:
+        return self.additional_properties[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self.additional_properties[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        del self.additional_properties[key]
+
+    def __contains__(self, key: str) -> bool:
+        return key in self.additional_properties

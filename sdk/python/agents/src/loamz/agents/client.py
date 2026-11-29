@@ -1,33 +1,33 @@
-"""`AgentsClient(endpoint, credential)`: agents, threads and runs.
+"""`AgentsClient(endpoint, credential)`: Loamz Agents.
 
-client = AgentsClient("https://agents.example.com", DefaultLoamzCredential())
-agent = client.create_agent("analyst", instructions="You answer questions about taxi trips.")
-thread = client.create_thread(agent_id=agent["id"])
-for event in client.invoke_agent(thread["id"], "How many trips were there in June?"):
-    print(event.text, end="")
+Every call of the API is on `client.api`, made from the API description (see `loamz.core.operations`). What is written by hand here is
+what a generated call cannot be: the streaming answer of a conversation, and `Agent`, the few lines that make asking an agent one call.
+
+    client = AgentsClient("https://agents.example.com", DefaultLoamzCredential())
+    agent = Agent.create(client, "w1", "analyst", instructions="You answer questions about taxi trips.", publish=True)
+    print(agent.ask("How many trips were there in June?"))
 """
 
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
-from typing import Any
 
 import httpx
 
-from loamz.agents.models import RunEvent, items, parse_event
-from loamz.core import AsyncItemPaged, ItemPaged
+from loamz.agents import events
+from loamz.agents._generated.models import NewAgent, NewThread, Publish
+from loamz.agents.events import Event
 from loamz.core.credentials import TokenSource
+from loamz.core.operations import AsyncOperations, Operations
 from loamz.core.transport import AsyncTransport, RetryPolicy, SyncTransport
 
-API = "/api/v1"
+PACKAGE = "loamz.agents._generated"
+#: Operations whose answer is a stream: they have methods of their own here.
+STREAMING = frozenset({"threads_send_message", "threads_run_events"})
 
 
-def _body(**fields: Any) -> dict[str, Any]:
-    return {k: v for k, v in fields.items() if v is not None}
-
-
-def _chat(thread_id: str, prompt: str, options: dict[str, Any]) -> dict[str, Any]:
-    return _body(thread_id=thread_id, messages=[{"role": "user", "content": prompt}], **options)
+def _base(workspace: str, thread: str) -> str:
+    return f"/api/v1/workspaces/{workspace}/threads/{thread}"
 
 
 class AgentsClient:
@@ -47,6 +47,7 @@ class AgentsClient:
             retry=retry,
             transport=transport,
         )
+        self.api = Operations(self._t, PACKAGE, STREAMING)
 
     def __enter__(self) -> AgentsClient:
         return self
@@ -57,109 +58,33 @@ class AgentsClient:
     def close(self) -> None:
         self._t.close()
 
-    # ---------------------------------------------------------------- agents
-    def list_agents(self) -> ItemPaged[dict[str, Any]]:
-        return ItemPaged(lambda _token: (items(self._t.call("GET", f"{API}/agents")), None))
-
-    def get_agent(self, agent_id: str) -> dict[str, Any]:
-        return self._t.call("GET", f"{API}/agents/{agent_id}")
-
-    def create_agent(
-        self,
-        name: str,
-        *,
-        instructions: str | None = None,
-        model: str | None = None,
-        role: str | None = None,
-        allowed_tools: list[str] | None = None,
-    ) -> dict[str, Any]:
-        body = _body(
-            name=name,
-            instructions=instructions,
-            model=model,
-            role=role,
-            allowed_tools=allowed_tools,
-        )
-        return self._t.call("POST", f"{API}/agents", json=body)
-
-    def update_agent(self, agent_id: str, **changes: Any) -> dict[str, Any]:
-        return self._t.call("PATCH", f"{API}/agents/{agent_id}", json=changes)
-
-    def delete_agent(self, agent_id: str) -> None:
-        self._t.call("DELETE", f"{API}/agents/{agent_id}")
-
-    def list_tools(self) -> ItemPaged[dict[str, Any]]:
-        return ItemPaged(lambda _token: (items(self._t.call("GET", f"{API}/agents/tools")), None))
-
-    # --------------------------------------------------------------- threads
-    def list_threads(
-        self, *, archived: bool = False, page_size: int = 50
-    ) -> ItemPaged[dict[str, Any]]:
-        def page(token: str | None) -> tuple[list[dict[str, Any]], str | None]:
-            params = _body(archived=archived, page_size=page_size, page_token=token)
-            body = self._t.call("GET", f"{API}/threads", params=params)
-            return items(body), body.get("next_page_token")
-
-        return ItemPaged(page)
-
-    def create_thread(
-        self, *, agent_id: str | None = None, name: str | None = None
-    ) -> dict[str, Any]:
-        return self._t.call("POST", f"{API}/threads", json=_body(agent_id=agent_id, name=name))
-
-    def get_thread(self, thread_id: str) -> dict[str, Any]:
-        return self._t.call("GET", f"{API}/threads/{thread_id}")
-
-    def delete_thread(self, thread_id: str) -> None:
-        self._t.call("DELETE", f"{API}/threads/{thread_id}")
-
-    def list_messages(self, thread_id: str) -> ItemPaged[dict[str, Any]]:
-        return ItemPaged(
-            lambda _token: (items(self._t.call("GET", f"{API}/threads/{thread_id}/messages")), None)
-        )
-
-    # ------------------------------------------------------------------ runs
-    def invoke_agent(
-        self,
-        thread_id: str,
-        prompt: str,
-        *,
-        file_ids: list[str] | None = None,
-        model: str | None = None,
-        system_instructions: str | None = None,
-        allowed_tools: list[str] | None = None,
-    ) -> Iterator[RunEvent]:
-        """Send a message and stream the run's events until it finishes."""
-        options = _body(
-            file_ids=file_ids,
-            model=model,
-            system_instructions=system_instructions,
-            allowed_tools=allowed_tools,
-        )
+    def chat(self, workspace: str, thread: str, text: str) -> Iterator[Event]:
+        """Says `text` in a conversation and yields what the run tells as it happens, ending with `run.completed` or `run.failed`."""
         response = self._t.send(
-            "POST", f"{API}/chat", stream=True, json=_chat(thread_id, prompt, options)
+            "POST",
+            f"{_base(workspace, thread)}/messages",
+            json={"text": text},
+            idempotent=False,
+            stream=True,
         )
+        return self._stream(response)
+
+    def resume(self, workspace: str, thread: str, run: str, after: int = 0) -> Iterator[Event]:
+        """Carries on reading a run from the event after `after` (a connection that dropped, or a run started elsewhere)."""
+        response = self._t.send(
+            "GET",
+            f"{_base(workspace, thread)}/runs/{run}/events",
+            params={"after": after},
+            stream=True,
+        )
+        return self._stream(response)
+
+    def _stream(self, response: httpx.Response) -> Iterator[Event]:
         try:
             self._t.check(response)
-            for line in response.iter_lines():
-                event = parse_event(line)
-                if event:
-                    yield event
-                    if event.finished:
-                        return
+            yield from events.read(response)
         finally:
             response.close()
-
-    def cancel_run(self, thread_id: str) -> None:
-        self._t.call("POST", f"{API}/chat/{thread_id}/cancel")
-
-    def list_approvals(self) -> ItemPaged[dict[str, Any]]:
-        return ItemPaged(lambda _token: (items(self._t.call("GET", f"{API}/approvals")), None))
-
-    def respond_to_approval(self, request_id: str, action: str, **details: Any) -> None:
-        self._t.call(
-            "POST", f"{API}/chat/respond/{request_id}", json=_body(action=action, **details)
-        )
 
 
 class AsyncAgentsClient:
@@ -179,6 +104,7 @@ class AsyncAgentsClient:
             retry=retry,
             transport=transport,
         )
+        self.api = AsyncOperations(self._t, PACKAGE, STREAMING)
 
     async def __aenter__(self) -> AsyncAgentsClient:
         return self
@@ -189,117 +115,76 @@ class AsyncAgentsClient:
     async def close(self) -> None:
         await self._t.close()
 
-    # ---------------------------------------------------------------- agents
-    def list_agents(self) -> AsyncItemPaged[dict[str, Any]]:
-        async def page(_token: str | None):
-            return items(await self._t.call("GET", f"{API}/agents")), None
-
-        return AsyncItemPaged(page)
-
-    async def get_agent(self, agent_id: str) -> dict[str, Any]:
-        return await self._t.call("GET", f"{API}/agents/{agent_id}")
-
-    async def create_agent(
-        self,
-        name: str,
-        *,
-        instructions: str | None = None,
-        model: str | None = None,
-        role: str | None = None,
-        allowed_tools: list[str] | None = None,
-    ) -> dict[str, Any]:
-        body = _body(
-            name=name,
-            instructions=instructions,
-            model=model,
-            role=role,
-            allowed_tools=allowed_tools,
-        )
-        return await self._t.call("POST", f"{API}/agents", json=body)
-
-    async def update_agent(self, agent_id: str, **changes: Any) -> dict[str, Any]:
-        return await self._t.call("PATCH", f"{API}/agents/{agent_id}", json=changes)
-
-    async def delete_agent(self, agent_id: str) -> None:
-        await self._t.call("DELETE", f"{API}/agents/{agent_id}")
-
-    def list_tools(self) -> AsyncItemPaged[dict[str, Any]]:
-        async def page(_token: str | None):
-            return items(await self._t.call("GET", f"{API}/agents/tools")), None
-
-        return AsyncItemPaged(page)
-
-    # --------------------------------------------------------------- threads
-    def list_threads(
-        self, *, archived: bool = False, page_size: int = 50
-    ) -> AsyncItemPaged[dict[str, Any]]:
-        async def page(token: str | None):
-            params = _body(archived=archived, page_size=page_size, page_token=token)
-            body = await self._t.call("GET", f"{API}/threads", params=params)
-            return items(body), body.get("next_page_token")
-
-        return AsyncItemPaged(page)
-
-    async def create_thread(
-        self, *, agent_id: str | None = None, name: str | None = None
-    ) -> dict[str, Any]:
-        return await self._t.call(
-            "POST", f"{API}/threads", json=_body(agent_id=agent_id, name=name)
-        )
-
-    async def get_thread(self, thread_id: str) -> dict[str, Any]:
-        return await self._t.call("GET", f"{API}/threads/{thread_id}")
-
-    async def delete_thread(self, thread_id: str) -> None:
-        await self._t.call("DELETE", f"{API}/threads/{thread_id}")
-
-    def list_messages(self, thread_id: str) -> AsyncItemPaged[dict[str, Any]]:
-        async def page(_token: str | None):
-            return items(await self._t.call("GET", f"{API}/threads/{thread_id}/messages")), None
-
-        return AsyncItemPaged(page)
-
-    # ------------------------------------------------------------------ runs
-    async def invoke_agent(
-        self,
-        thread_id: str,
-        prompt: str,
-        *,
-        file_ids: list[str] | None = None,
-        model: str | None = None,
-        system_instructions: str | None = None,
-        allowed_tools: list[str] | None = None,
-    ) -> AsyncIterator[RunEvent]:
-        options = _body(
-            file_ids=file_ids,
-            model=model,
-            system_instructions=system_instructions,
-            allowed_tools=allowed_tools,
-        )
+    async def chat(self, workspace: str, thread: str, text: str) -> AsyncIterator[Event]:
         response = await self._t.send(
-            "POST", f"{API}/chat", stream=True, json=_chat(thread_id, prompt, options)
+            "POST",
+            f"{_base(workspace, thread)}/messages",
+            json={"text": text},
+            idempotent=False,
+            stream=True,
         )
+        async for event in self._stream(response):
+            yield event
+
+    async def resume(
+        self, workspace: str, thread: str, run: str, after: int = 0
+    ) -> AsyncIterator[Event]:
+        response = await self._t.send(
+            "GET",
+            f"{_base(workspace, thread)}/runs/{run}/events",
+            params={"after": after},
+            stream=True,
+        )
+        async for event in self._stream(response):
+            yield event
+
+    async def _stream(self, response: httpx.Response) -> AsyncIterator[Event]:
         try:
             await self._t.check(response)
-            async for line in response.aiter_lines():
-                event = parse_event(line)
-                if event:
-                    yield event
-                    if event.finished:
-                        return
+            async for event in events.aread(response):
+                yield event
         finally:
             await response.aclose()
 
-    async def cancel_run(self, thread_id: str) -> None:
-        await self._t.call("POST", f"{API}/chat/{thread_id}/cancel")
 
-    def list_approvals(self) -> AsyncItemPaged[dict[str, Any]]:
-        async def page(_token: str | None):
-            return items(await self._t.call("GET", f"{API}/approvals")), None
+class Agent:
+    """One agent of a workspace, to talk to."""
 
-        return AsyncItemPaged(page)
+    def __init__(self, client: AgentsClient, workspace: str, id: str) -> None:
+        self.client, self.workspace, self.id = client, workspace, id
 
-    async def respond_to_approval(self, request_id: str, action: str, **details: Any) -> None:
-        await self._t.call(
-            "POST", f"{API}/chat/respond/{request_id}", json=_body(action=action, **details)
-        )
+    @classmethod
+    def create(
+        cls,
+        client: AgentsClient,
+        workspace: str,
+        name: str,
+        *,
+        instructions: str,
+        tools: list[str] | None = None,
+        catalogs: list[str] | None = None,
+        knowledge: list[str] | None = None,
+        publish: bool = False,
+    ) -> Agent:
+        """Makes an agent (its first version), and publishes it to the workspace when asked."""
+        body = NewAgent(instructions=instructions, name=name)
+        for field, value in (("tools", tools), ("catalogs", catalogs), ("knowledge", knowledge)):
+            if value is not None:
+                setattr(body, field, value)
+        made = client.api.agents_create(workspace, body=body)
+        if publish:
+            client.api.agents_publish(workspace, made.id, body=Publish(version=1))
+        return cls(client, workspace, made.id)
+
+    def ask(self, text: str, *, thread: str | None = None) -> str:
+        """Says `text` to the agent and returns its answer (in a new conversation unless `thread` is given)."""
+        if thread is None:
+            thread = self.client.api.threads_create(
+                self.workspace, body=NewThread(agent_id=self.id)
+            ).id
+        answer: list[str] = []
+        for event in self.client.chat(self.workspace, thread, text):
+            answer.append(event.text)
+            if event.name == "run.failed":
+                raise RuntimeError(str(event.data.get("reason", "the run failed")))
+        return "".join(answer)
