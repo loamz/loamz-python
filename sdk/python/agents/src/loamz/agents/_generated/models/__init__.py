@@ -15,6 +15,9 @@ from .erase_report import EraseReport
 from .erase_request import EraseRequest
 from .identity_view import IdentityView
 from .import_ import Import
+from .imported import Imported
+from .incomplete import Incomplete
+from .left_out import LeftOut
 from .mcp_connection import McpConnection
 from .mcp_tool import McpTool
 from .mcp_tool_input_schema import McpToolInputSchema
@@ -91,6 +94,9 @@ __all__ = (
     "EraseRequest",
     "IdentityView",
     "Import",
+    "Imported",
+    "Incomplete",
+    "LeftOut",
     "McpConnection",
     "McpTool",
     "McpToolInputSchema",

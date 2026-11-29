@@ -6,8 +6,8 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.document_view import DocumentView
 from ...models.import_ import Import
+from ...models.imported import Imported
 from ...types import Response
 
 
@@ -37,20 +37,19 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Any | list[DocumentView] | None:
+) -> Any | Imported | None:
     if response.status_code == 201:
-        response_201 = []
-        _response_201 = response.json()
-        for response_201_item_data in _response_201:
-            response_201_item = DocumentView.from_dict(response_201_item_data)
-
-            response_201.append(response_201_item)
+        response_201 = Imported.from_dict(response.json())
 
         return response_201
 
     if response.status_code == 404:
         response_404 = cast(Any, None)
         return response_404
+
+    if response.status_code == 503:
+        response_503 = cast(Any, None)
+        return response_503
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -60,7 +59,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Any | list[DocumentView]]:
+) -> Response[Any | Imported]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -75,8 +74,13 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: Import,
-) -> Response[Any | list[DocumentView]]:
-    """
+) -> Response[Any | Imported]:
+    """Index the files of a volume folder: text and Markdown, and with a document reader PDF, Office,
+    OpenDocument, HTML, CSV, JSON and images.
+
+     At most 32 files of 20 MiB each, 100 MiB together. A file that cannot be read is left out and named;
+    the others are indexed. The call waits while files are read.
+
     Args:
         ws (str):
         id (str):
@@ -87,7 +91,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[DocumentView]]
+        Response[Any | Imported]
     """
 
     kwargs = _get_kwargs(
@@ -109,8 +113,13 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: Import,
-) -> Any | list[DocumentView] | None:
-    """
+) -> Any | Imported | None:
+    """Index the files of a volume folder: text and Markdown, and with a document reader PDF, Office,
+    OpenDocument, HTML, CSV, JSON and images.
+
+     At most 32 files of 20 MiB each, 100 MiB together. A file that cannot be read is left out and named;
+    the others are indexed. The call waits while files are read.
+
     Args:
         ws (str):
         id (str):
@@ -121,7 +130,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[DocumentView]
+        Any | Imported
     """
 
     return sync_detailed(
@@ -138,8 +147,13 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: Import,
-) -> Response[Any | list[DocumentView]]:
-    """
+) -> Response[Any | Imported]:
+    """Index the files of a volume folder: text and Markdown, and with a document reader PDF, Office,
+    OpenDocument, HTML, CSV, JSON and images.
+
+     At most 32 files of 20 MiB each, 100 MiB together. A file that cannot be read is left out and named;
+    the others are indexed. The call waits while files are read.
+
     Args:
         ws (str):
         id (str):
@@ -150,7 +164,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[DocumentView]]
+        Response[Any | Imported]
     """
 
     kwargs = _get_kwargs(
@@ -170,8 +184,13 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: Import,
-) -> Any | list[DocumentView] | None:
-    """
+) -> Any | Imported | None:
+    """Index the files of a volume folder: text and Markdown, and with a document reader PDF, Office,
+    OpenDocument, HTML, CSV, JSON and images.
+
+     At most 32 files of 20 MiB each, 100 MiB together. A file that cannot be read is left out and named;
+    the others are indexed. The call waits while files are read.
+
     Args:
         ws (str):
         id (str):
@@ -182,7 +201,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[DocumentView]
+        Any | Imported
     """
 
     return (
