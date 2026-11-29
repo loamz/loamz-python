@@ -5,6 +5,8 @@ from .agent_detail import AgentDetail
 from .agent_list import AgentList
 from .agent_view import AgentView
 from .budget_view import BudgetView
+from .catalog_list import CatalogList
+from .catalog_view import CatalogView
 from .collection_view import CollectionView
 from .data_access_view import DataAccessView
 from .decision import Decision
@@ -99,6 +101,8 @@ __all__ = (
     "AgentList",
     "AgentView",
     "BudgetView",
+    "CatalogList",
+    "CatalogView",
     "CollectionView",
     "DataAccessView",
     "Decision",
