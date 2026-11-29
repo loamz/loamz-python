@@ -91,6 +91,7 @@ from .verified import Verified
 from .version_view import VersionView
 from .waiting_list import WaitingList
 from .waiting_view import WaitingView
+from .window_view import WindowView
 from .workflow_definition import WorkflowDefinition
 from .workflow_detail import WorkflowDetail
 from .workflow_list import WorkflowList
@@ -188,6 +189,7 @@ __all__ = (
     "VersionView",
     "WaitingList",
     "WaitingView",
+    "WindowView",
     "WorkflowDefinition",
     "WorkflowDetail",
     "WorkflowList",

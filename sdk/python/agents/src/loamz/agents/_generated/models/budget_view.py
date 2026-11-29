@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Self, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+if TYPE_CHECKING:
+    from ..models.window_view import WindowView
+
 
 T = TypeVar("T", bound="BudgetView")
 
@@ -15,61 +17,42 @@ T = TypeVar("T", bound="BudgetView")
 class BudgetView:
     """
     Attributes:
-        used_tokens (int): Tokens used in the window, with what runs that are going hold back.
-        window_days (int):
-        limit_tokens (int | None | Unset): The most tokens the workspace may use in the window; absent when it is not
-            limited.
+        windows (list[WindowView]): Every window, shortest first.
     """
 
-    used_tokens: int
-    window_days: int
-    limit_tokens: int | None | Unset = UNSET
+    windows: list[WindowView]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        used_tokens = self.used_tokens
-
-        window_days = self.window_days
-
-        limit_tokens: int | None | Unset
-        if isinstance(self.limit_tokens, Unset):
-            limit_tokens = UNSET
-        else:
-            limit_tokens = self.limit_tokens
+        windows = []
+        for windows_item_data in self.windows:
+            windows_item = windows_item_data.to_dict()
+            windows.append(windows_item)
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "used_tokens": used_tokens,
-                "window_days": window_days,
+                "windows": windows,
             }
         )
-        if limit_tokens is not UNSET:
-            field_dict["limit_tokens"] = limit_tokens
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.window_view import WindowView
+
         d = dict(src_dict)
-        used_tokens = d.pop("used_tokens")
+        windows = []
+        _windows = d.pop("windows")
+        for windows_item_data in _windows:
+            windows_item = WindowView.from_dict(windows_item_data)
 
-        window_days = d.pop("window_days")
-
-        def _parse_limit_tokens(data: object) -> int | None | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
-
-        limit_tokens = _parse_limit_tokens(d.pop("limit_tokens", UNSET))
+            windows.append(windows_item)
 
         budget_view = cls(
-            used_tokens=used_tokens,
-            window_days=window_days,
-            limit_tokens=limit_tokens,
+            windows=windows,
         )
 
         budget_view.additional_properties = d

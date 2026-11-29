@@ -14,6 +14,7 @@ from ...types import Response
 
 def _get_kwargs(
     ws: str,
+    window: str,
     *,
     body: NewBudget,
 ) -> dict[str, Any]:
@@ -21,8 +22,9 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "put",
-        "url": "/api/v1/workspaces/{ws}/budget".format(
+        "url": "/api/v1/workspaces/{ws}/budget/{window}".format(
             ws=quote(str(ws), safe=""),
+            window=quote(str(window), safe=""),
         ),
     }
 
@@ -76,14 +78,16 @@ def _build_response(
 
 def sync_detailed(
     ws: str,
+    window: str,
     *,
     client: AuthenticatedClient | Client,
     body: NewBudget,
 ) -> Response[BudgetView | Problem]:
-    """Sets or takes away the workspace's limit. Admins only.
+    """Sets or takes away the workspace's limit over one window. Admins only.
 
     Args:
         ws (str):
+        window (str):
         body (NewBudget):
 
     Raises:
@@ -96,6 +100,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         ws=ws,
+        window=window,
         body=body,
     )
 
@@ -108,14 +113,16 @@ def sync_detailed(
 
 def sync(
     ws: str,
+    window: str,
     *,
     client: AuthenticatedClient | Client,
     body: NewBudget,
 ) -> BudgetView | Problem | None:
-    """Sets or takes away the workspace's limit. Admins only.
+    """Sets or takes away the workspace's limit over one window. Admins only.
 
     Args:
         ws (str):
+        window (str):
         body (NewBudget):
 
     Raises:
@@ -128,6 +135,7 @@ def sync(
 
     return sync_detailed(
         ws=ws,
+        window=window,
         client=client,
         body=body,
     ).parsed
@@ -135,14 +143,16 @@ def sync(
 
 async def asyncio_detailed(
     ws: str,
+    window: str,
     *,
     client: AuthenticatedClient | Client,
     body: NewBudget,
 ) -> Response[BudgetView | Problem]:
-    """Sets or takes away the workspace's limit. Admins only.
+    """Sets or takes away the workspace's limit over one window. Admins only.
 
     Args:
         ws (str):
+        window (str):
         body (NewBudget):
 
     Raises:
@@ -155,6 +165,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         ws=ws,
+        window=window,
         body=body,
     )
 
@@ -165,14 +176,16 @@ async def asyncio_detailed(
 
 async def asyncio(
     ws: str,
+    window: str,
     *,
     client: AuthenticatedClient | Client,
     body: NewBudget,
 ) -> BudgetView | Problem | None:
-    """Sets or takes away the workspace's limit. Admins only.
+    """Sets or takes away the workspace's limit over one window. Admins only.
 
     Args:
         ws (str):
+        window (str):
         body (NewBudget):
 
     Raises:
@@ -186,6 +199,7 @@ async def asyncio(
     return (
         await asyncio_detailed(
             ws=ws,
+            window=window,
             client=client,
             body=body,
         )

@@ -15,7 +15,8 @@ T = TypeVar("T", bound="NewBudget")
 class NewBudget:
     """
     Attributes:
-        limit_tokens (int | None | Unset): The most tokens the workspace may use in 30 days; null takes the limit away.
+        limit_tokens (int | None | Unset): The most tokens the workspace may use in the window; null takes the limit
+            away.
     """
 
     limit_tokens: int | None | Unset = UNSET
