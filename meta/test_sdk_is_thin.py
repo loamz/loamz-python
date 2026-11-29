@@ -4,7 +4,18 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FORBIDDEN = {"fastapi", "uvicorn", "starlette", "sqlalchemy", "asyncpg", "psycopg", "alembic", "pyjwt", "loamz-engine", "loamz-runtime"}
+FORBIDDEN = {
+    "fastapi",
+    "uvicorn",
+    "starlette",
+    "sqlalchemy",
+    "asyncpg",
+    "psycopg",
+    "alembic",
+    "pyjwt",
+    "loamz-engine",
+    "loamz-runtime",
+}
 
 
 def name(requirement: str) -> str:

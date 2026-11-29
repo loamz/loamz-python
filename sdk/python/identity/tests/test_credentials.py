@@ -27,7 +27,9 @@ class Recorder:
 
 def client(*responses, credential):
     recorder = Recorder(*responses)
-    api = DataClient("http://data.test", credential, workspace="ws", transport=httpx.MockTransport(recorder))
+    api = DataClient(
+        "http://data.test", credential, workspace="ws", transport=httpx.MockTransport(recorder)
+    )
     return api, recorder, []
 
 

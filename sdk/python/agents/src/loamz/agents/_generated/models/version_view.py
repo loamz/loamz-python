@@ -19,6 +19,7 @@ class VersionView:
         created_ms (int):
         instructions (str):
         knowledge (list[str]):
+        skills (list[str]):
         tools (list[str]): The tools it may use.
         version (int):
     """
@@ -28,6 +29,7 @@ class VersionView:
     created_ms: int
     instructions: str
     knowledge: list[str]
+    skills: list[str]
     tools: list[str]
     version: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -43,6 +45,8 @@ class VersionView:
 
         knowledge = self.knowledge
 
+        skills = self.skills
+
         tools = self.tools
 
         version = self.version
@@ -56,6 +60,7 @@ class VersionView:
                 "created_ms": created_ms,
                 "instructions": instructions,
                 "knowledge": knowledge,
+                "skills": skills,
                 "tools": tools,
                 "version": version,
             }
@@ -76,6 +81,8 @@ class VersionView:
 
         knowledge = cast(list[str], d.pop("knowledge"))
 
+        skills = cast(list[str], d.pop("skills"))
+
         tools = cast(list[str], d.pop("tools"))
 
         version = d.pop("version")
@@ -86,6 +93,7 @@ class VersionView:
             created_ms=created_ms,
             instructions=instructions,
             knowledge=knowledge,
+            skills=skills,
             tools=tools,
             version=version,
         )
