@@ -22,6 +22,7 @@ class MessageView:
     Attributes:
         calls (list[ToolCallView]): The tools the assistant asked for in this turn.
         created_ms (int):
+        failed (bool): For a `tool` message: the call did not succeed.
         id (str):
         role (str): `user`, `assistant`, or `tool` (a tool's answer).
         text (str):
@@ -30,6 +31,7 @@ class MessageView:
 
     calls: list[ToolCallView]
     created_ms: int
+    failed: bool
     id: str
     role: str
     text: str
@@ -43,6 +45,8 @@ class MessageView:
             calls.append(calls_item)
 
         created_ms = self.created_ms
+
+        failed = self.failed
 
         id = self.id
 
@@ -62,6 +66,7 @@ class MessageView:
             {
                 "calls": calls,
                 "created_ms": created_ms,
+                "failed": failed,
                 "id": id,
                 "role": role,
                 "text": text,
@@ -86,6 +91,8 @@ class MessageView:
 
         created_ms = d.pop("created_ms")
 
+        failed = d.pop("failed")
+
         id = d.pop("id")
 
         role = d.pop("role")
@@ -104,6 +111,7 @@ class MessageView:
         message_view = cls(
             calls=calls,
             created_ms=created_ms,
+            failed=failed,
             id=id,
             role=role,
             text=text,
