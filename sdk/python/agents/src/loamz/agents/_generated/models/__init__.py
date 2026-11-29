@@ -11,6 +11,8 @@ from .decision import Decision
 from .document_view import DocumentView
 from .entry_list import EntryList
 from .entry_view import EntryView
+from .erase_report import EraseReport
+from .erase_request import EraseRequest
 from .identity_view import IdentityView
 from .import_ import Import
 from .mcp_connection import McpConnection
@@ -85,6 +87,8 @@ __all__ = (
     "DocumentView",
     "EntryList",
     "EntryView",
+    "EraseReport",
+    "EraseRequest",
     "IdentityView",
     "Import",
     "McpConnection",
