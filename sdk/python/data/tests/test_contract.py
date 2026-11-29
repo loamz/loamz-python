@@ -7,9 +7,10 @@ import hashlib
 import re
 from pathlib import Path
 
+import httpx
 import yaml
 
-from loamz.data import client
+from loamz.data import DataClient, client
 from loamz.data.operations import OPERATIONS
 
 CONTRACT = Path(__file__).resolve().parents[4] / "contracts" / "data" / "v1"
@@ -32,8 +33,29 @@ def test_every_operation_the_client_uses_is_in_the_servers_spec() -> None:
 def test_the_client_makes_no_call_outside_the_table() -> None:
     source = Path(client.__file__).read_text()
     found = {
-        (method, re.sub(r"\{[^}]*\}", "{id}", path).replace("{id}{suffix}", "").replace("/securables{id}", "/securables"))
+        (
+            method,
+            re.sub(r"\{[^}]*\}", "{id}", path)
+            .replace("{id}{suffix}", "")
+            .replace("/securables{id}", "/securables"),
+        )
         for method, path in re.findall(r'call\(\s*"(\w+)",\s*f?"([^"]+)"', source)
     }
-    normal = {(m, "/securables" if p.startswith("/securables") else p) for m, p in found}
+    # Every path starts with the workspace's own prefix, written `{self._ws}` in the client.
+    unprefixed = {(m, p.removeprefix("{id}")) for m, p in found}
+    normal = {(m, "/securables" if p.startswith("/securables") else p) for m, p in unprefixed}
     assert normal <= set(OPERATIONS), normal - set(OPERATIONS)
+
+
+def test_every_operation_a_client_may_use_is_a_method_of_api():
+    spec = yaml.safe_load((CONTRACT / "openapi.yaml").read_text())
+    named = {
+        op["operationId"]
+        for item in spec["paths"].values()
+        for op in item.values()
+        if isinstance(op, dict) and "operationId" in op and not op.get("x-internal")
+    }
+    with DataClient(
+        workspace="w", transport=httpx.MockTransport(lambda r: httpx.Response(200))
+    ) as c:
+        assert named == set(dir(c.api))

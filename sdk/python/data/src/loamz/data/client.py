@@ -24,6 +24,7 @@ import httpx
 
 from loamz.core.credentials import TokenSource
 from loamz.core.exceptions import HttpResponseError, InvalidRequestError, NotFoundError
+from loamz.core.operations import AsyncOperations, Operations
 from loamz.core.transport import AsyncTransport, RetryPolicy, SyncTransport
 from loamz.data.models import Column, Json, JsonObject, QueryResult, TableInfo
 
@@ -106,15 +107,18 @@ class DataClient:
             raise ValueError("a workspace id is needed: every call is scoped to one workspace")
         self.credential = credential
         self.workspace = workspace
+        self._ws = f"/api/{API_VERSION}/workspaces/{workspace}"
         self._sleep = sleep
         self._core = SyncTransport(
-            base_url=endpoint.rstrip("/") + f"/api/{API_VERSION}/workspaces/{workspace}",
+            base_url=endpoint.rstrip("/"),
             credential=credential,
             timeout=timeout,
             transport=transport,
             retry=retry,
             sleep=sleep,
         )
+        #: Every call of the API, made from its description: `client.api.catalogs_list(workspace)`.
+        self.api = Operations(self._core, "loamz.data._generated")
 
     def __enter__(self) -> Self:
         return self
@@ -130,12 +134,14 @@ class DataClient:
         """Submit a read-only statement and follow it to its end; the finished run, as the server describes it."""
         run = _object(
             self._core.call(
-                "POST", "/sql/statements", json={"sql": query, "limit": limit, "wait_s": wait_s}
+                "POST",
+                f"{self._ws}/sql/statements",
+                json={"sql": query, "limit": limit, "wait_s": wait_s},
             )
         )
         while _text(run, "state") in _RUNNING:
             self._sleep(_POLL_S)
-            run = _object(self._core.call("GET", f"/runs/{_text(run, 'id')}"))
+            run = _object(self._core.call("GET", f"{self._ws}/runs/{_text(run, 'id')}"))
         return run
 
     def rows(self, query: str, *, limit: int = 1000) -> QueryResult:
@@ -156,7 +162,7 @@ class DataClient:
     # ------------------------------------------------------------------ catalog
     def _children(self, parent: str) -> list[JsonObject]:
         suffix = f"?parent_id={parent}" if parent else ""
-        return _items(self._core.call("GET", f"/securables{suffix}"))
+        return _items(self._core.call("GET", f"{self._ws}/securables{suffix}"))
 
     def tables(self) -> list[str]:
         """The `catalog.schema.table` names you may read here."""
@@ -187,7 +193,9 @@ class DataClient:
                 )
             entry = match[0]
             parent = _text(entry, "id")
-        return table_info(entry, full_name, _object(self._core.call("GET", f"/tables/{parent}")))
+        return table_info(
+            entry, full_name, _object(self._core.call("GET", f"{self._ws}/tables/{parent}"))
+        )
 
 
 class AsyncDataClient:
@@ -207,13 +215,15 @@ class AsyncDataClient:
             raise ValueError("a workspace id is needed: every call is scoped to one workspace")
         self.credential = credential
         self.workspace = workspace
+        self._ws = f"/api/{API_VERSION}/workspaces/{workspace}"
         self._core = AsyncTransport(
-            base_url=endpoint.rstrip("/") + f"/api/{API_VERSION}/workspaces/{workspace}",
+            base_url=endpoint.rstrip("/"),
             credential=credential,
             timeout=timeout,
             transport=transport,
             retry=retry,
         )
+        self.api = AsyncOperations(self._core, "loamz.data._generated")
 
     async def __aenter__(self) -> Self:
         return self
@@ -227,12 +237,14 @@ class AsyncDataClient:
     async def run(self, query: str, *, limit: int = 1000, wait_s: int = 30) -> JsonObject:
         run = _object(
             await self._core.call(
-                "POST", "/sql/statements", json={"sql": query, "limit": limit, "wait_s": wait_s}
+                "POST",
+                f"{self._ws}/sql/statements",
+                json={"sql": query, "limit": limit, "wait_s": wait_s},
             )
         )
         while _text(run, "state") in _RUNNING:
             await asyncio.sleep(_POLL_S)
-            run = _object(await self._core.call("GET", f"/runs/{_text(run, 'id')}"))
+            run = _object(await self._core.call("GET", f"{self._ws}/runs/{_text(run, 'id')}"))
         return run
 
     async def rows(self, query: str, *, limit: int = 1000) -> QueryResult:
@@ -240,7 +252,7 @@ class AsyncDataClient:
 
     async def _children(self, parent: str) -> list[JsonObject]:
         suffix = f"?parent_id={parent}" if parent else ""
-        return _items(await self._core.call("GET", f"/securables{suffix}"))
+        return _items(await self._core.call("GET", f"{self._ws}/securables{suffix}"))
 
     async def tables(self) -> list[str]:
         names: list[str] = []
@@ -270,7 +282,7 @@ class AsyncDataClient:
             entry = match[0]
             parent = _text(entry, "id")
         return table_info(
-            entry, full_name, _object(await self._core.call("GET", f"/tables/{parent}"))
+            entry, full_name, _object(await self._core.call("GET", f"{self._ws}/tables/{parent}"))
         )
 
 

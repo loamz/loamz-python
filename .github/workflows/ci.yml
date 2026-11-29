@@ -28,6 +28,19 @@ jobs:
       - run: uv run --frozen ruff format --check .
       - run: uv run --frozen lint-imports --config .importlinter
 
+  generated:
+    name: Generated code is what the API descriptions say
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: pip install pyyaml
+      - run: contracts/generate.sh data
+      - run: contracts/generate.sh agents
+      - name: No difference from what is checked in
+        run: git diff --exit-code && test -z "$(git status --porcelain)"
+
   test:
     name: Python ${{ matrix.python }} / ${{ matrix.package.name }}
     runs-on: ubuntu-latest
@@ -54,7 +67,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [lint, test]
+    needs: [lint, generated, test]
     runs-on: ubuntu-latest
     steps:
       - env:

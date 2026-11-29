@@ -390,7 +390,9 @@ name = "loamz-data"
 version = "0.1.0"
 source = { editable = "sdk/python/data" }
 dependencies = [
+    { name = "attrs" },
     { name = "httpx" },
+    { name = "httpx2" },
     { name = "loamz-core" },
     { name = "loamz-identity" },
 ]
@@ -417,8 +419,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "attrs", specifier = ">=22.2" },
     { name = "httpx", specifier = ">=0.28,<1" },
     { name = "httpx", extras = ["http2"], marker = "extra == 'http2'", specifier = ">=0.28,<1" },
+    { name = "httpx2", specifier = ">=2.13.1,<3" },
     { name = "loamz-core", editable = "sdk/python/core" },
     { name = "loamz-identity", editable = "sdk/python/identity" },
     { name = "polars", marker = "extra == 'arrow'", specifier = ">=1.44.2,<2" },
