@@ -13,6 +13,8 @@ from .entry_list import EntryList
 from .entry_view import EntryView
 from .erase_report import EraseReport
 from .erase_request import EraseRequest
+from .file_entry import FileEntry
+from .file_list import FileList
 from .identity_view import IdentityView
 from .import_ import Import
 from .imported import Imported
@@ -21,6 +23,10 @@ from .left_out import LeftOut
 from .mcp_connection import McpConnection
 from .mcp_tool import McpTool
 from .mcp_tool_input_schema import McpToolInputSchema
+from .me import Me
+from .member_list import MemberList
+from .member_role import MemberRole
+from .member_view import MemberView
 from .message_view import MessageView
 from .new_agent import NewAgent
 from .new_budget import NewBudget
@@ -29,6 +35,7 @@ from .new_document import NewDocument
 from .new_identity import NewIdentity
 from .new_mcp_connection import NewMcpConnection
 from .new_message import NewMessage
+from .new_space import NewSpace
 from .new_thread import NewThread
 from .new_version import NewVersion
 from .new_workflow import NewWorkflow
@@ -43,6 +50,8 @@ from .run_list import RunList
 from .run_view import RunView
 from .saved_agent_version import SavedAgentVersion
 from .saved_workflow_version import SavedWorkflowVersion
+from .space_list import SpaceList
+from .space_view import SpaceView
 from .start_run import StartRun
 from .step_type_0 import StepType0
 from .step_type_0_kind import StepType0Kind
@@ -92,6 +101,8 @@ __all__ = (
     "EntryView",
     "EraseReport",
     "EraseRequest",
+    "FileEntry",
+    "FileList",
     "IdentityView",
     "Import",
     "Imported",
@@ -100,6 +111,10 @@ __all__ = (
     "McpConnection",
     "McpTool",
     "McpToolInputSchema",
+    "Me",
+    "MemberList",
+    "MemberRole",
+    "MemberView",
     "MessageView",
     "NewAgent",
     "NewBudget",
@@ -108,6 +123,7 @@ __all__ = (
     "NewIdentity",
     "NewMcpConnection",
     "NewMessage",
+    "NewSpace",
     "NewThread",
     "NewVersion",
     "NewWorkflow",
@@ -122,6 +138,8 @@ __all__ = (
     "RunView",
     "SavedAgentVersion",
     "SavedWorkflowVersion",
+    "SpaceList",
+    "SpaceView",
     "StartRun",
     "StepType0",
     "StepType0Kind",
