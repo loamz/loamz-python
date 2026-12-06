@@ -35,6 +35,7 @@ jobs:
             loamz-data
             loamz-agents
             deps
+            deps-dev
             ci
             repo
           requireScope: false
