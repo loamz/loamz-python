@@ -8,9 +8,10 @@
 `DefaultLoamzCredential` tries, in order, and uses the first that is configured:
 
 1. `LOAMZ_TOKEN`: a ready bearer token;
-2. `LOAMZ_CLIENT_ID` + `LOAMZ_CLIENT_SECRET` + `LOAMZ_ISSUER`: a service account;
-3. the profile in `~/.loamz/config` (`LOAMZ_PROFILE` picks one; default `default`): `token`, or `client_id`,
-   `client_secret` and `issuer`.
+2. `LOAMZ_TOKEN_FILE`: a file that holds one (read again on every request, so a refreshed file is honoured);
+3. `LOAMZ_CLIENT_ID` + `LOAMZ_CLIENT_SECRET` + `LOAMZ_ISSUER`: a service account;
+4. the profile in `~/.loamz/config` (`LOAMZ_PROFILE` picks one; default `default`): `token`, `token_file`, or
+   `client_id`, `client_secret` and `issuer`.
 
 Inside a Loamz code-interpreter sandbox there is no credential to find: the platform's gateway holds the run's identity and
 adds it to each request, so agent code can never read or print one (see `loamz.data.connect`).
@@ -27,7 +28,7 @@ from pathlib import Path
 
 import httpx
 
-from loamz.core.credentials import StaticTokenCredential, TokenCredential
+from loamz.core.credentials import StaticTokenCredential, TokenCredential, TokenFileCredential
 
 CONFIG_FILE = Path("~/.loamz/config").expanduser()
 
@@ -86,6 +87,8 @@ def _profile(name: str) -> dict[str, str]:
 def _from_settings(get: dict[str, str]) -> TokenCredential | None:
     if get.get("token"):
         return StaticTokenCredential(get["token"])
+    if get.get("token_file"):
+        return TokenFileCredential(get["token_file"])
     if get.get("client_id") and get.get("client_secret") and get.get("issuer"):
         return ClientSecretCredential(
             get["issuer"], get["client_id"], get["client_secret"], get.get("scope") or None
@@ -104,6 +107,7 @@ class DefaultLoamzCredential:
         if self._chosen is None:
             env = {
                 "token": os.environ.get("LOAMZ_TOKEN", ""),
+                "token_file": os.environ.get("LOAMZ_TOKEN_FILE", ""),
                 "client_id": os.environ.get("LOAMZ_CLIENT_ID", ""),
                 "client_secret": os.environ.get("LOAMZ_CLIENT_SECRET", ""),
                 "issuer": os.environ.get("LOAMZ_ISSUER", ""),
@@ -114,7 +118,7 @@ class DefaultLoamzCredential:
             )
             if chosen is None:
                 raise LookupError(
-                    "no Loamz credential found: set LOAMZ_TOKEN, or LOAMZ_CLIENT_ID/LOAMZ_CLIENT_SECRET/LOAMZ_ISSUER, "
+                    "no Loamz credential found: set LOAMZ_TOKEN or LOAMZ_TOKEN_FILE, or LOAMZ_CLIENT_ID/LOAMZ_CLIENT_SECRET/LOAMZ_ISSUER, "
                     "or add a profile to ~/.loamz/config"
                 )
             self._chosen = chosen
@@ -128,7 +132,7 @@ class DefaultLoamzCredential:
 
 
 def default_endpoint(profile: str | None = None) -> str | None:
-    """`LOAMZ_ENDPOINT`, else the profile's `endpoint`, else None."""
-    return os.environ.get("LOAMZ_ENDPOINT") or _profile(
+    """`LOAMZ_URL`, else the profile's `endpoint`, else None."""
+    return os.environ.get("LOAMZ_URL") or _profile(
         profile or os.environ.get("LOAMZ_PROFILE", "default")
     ).get("endpoint")

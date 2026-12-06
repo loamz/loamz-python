@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 
@@ -49,10 +50,22 @@ class StaticTokenCredential:
         return await value if inspect.isawaitable(value) else value
 
 
+class TokenFileCredential(StaticTokenCredential):
+    """A token kept in a file, read again on every request, so a token that something else refreshes (a mounted secret, a
+    sidecar) is always the current one."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        super().__init__(self._read)
+
+    def _read(self) -> str:
+        return self.path.read_text().strip()
+
+
 def as_credential(source: TokenSource) -> TokenCredential | None:
     """A credential for whatever the caller passed: nothing, a token, a function, or a credential already."""
     if source is None:
         return None
     if isinstance(source, TokenCredential):
         return source
-    return StaticTokenCredential(source)  # type: ignore[arg-type]
+    return StaticTokenCredential(source)

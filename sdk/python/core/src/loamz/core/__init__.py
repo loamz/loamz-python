@@ -9,7 +9,7 @@
 """
 
 from loamz.core import tenancy
-from loamz.core.credentials import StaticTokenCredential, TokenCredential
+from loamz.core.credentials import StaticTokenCredential, TokenCredential, TokenFileCredential
 from loamz.core.exceptions import HttpResponseError
 from loamz.core.paging import AsyncItemPaged, ItemPaged
 from loamz.core.polling import AsyncLROPoller, LROPoller
@@ -24,5 +24,6 @@ __all__ = [
     "RetryPolicy",
     "StaticTokenCredential",
     "TokenCredential",
+    "TokenFileCredential",
     "tenancy",
 ]

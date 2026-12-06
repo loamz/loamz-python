@@ -5,8 +5,10 @@ from .agent_detail import AgentDetail
 from .agent_list import AgentList
 from .agent_view import AgentView
 from .budget_view import BudgetView
+from .catalog import Catalog
 from .catalog_list import CatalogList
 from .catalog_view import CatalogView
+from .choice import Choice
 from .collection_view import CollectionView
 from .data_access_view import DataAccessView
 from .decision import Decision
@@ -17,11 +19,20 @@ from .erase_report import EraseReport
 from .erase_request import EraseRequest
 from .file_entry import FileEntry
 from .file_list import FileList
+from .group import Group
 from .identity_view import IdentityView
 from .import_ import Import
 from .import_view import ImportView
 from .incomplete import Incomplete
+from .install_change import InstallChange
+from .install_change_permissions_type_0 import InstallChangePermissionsType0
+from .installed import Installed
+from .installed_list import InstalledList
+from .installed_permissions import InstalledPermissions
+from .kind import Kind
 from .left_out import LeftOut
+from .listing import Listing
+from .listing_tools import ListingTools
 from .mcp_connection import McpConnection
 from .mcp_tool import McpTool
 from .mcp_tool_input_schema import McpToolInputSchema
@@ -35,13 +46,17 @@ from .new_budget import NewBudget
 from .new_collection import NewCollection
 from .new_document import NewDocument
 from .new_identity import NewIdentity
+from .new_install import NewInstall
+from .new_install_permissions import NewInstallPermissions
 from .new_mcp_connection import NewMcpConnection
 from .new_message import NewMessage
+from .new_session import NewSession
 from .new_space import NewSpace
 from .new_thread import NewThread
 from .new_version import NewVersion
 from .new_workflow import NewWorkflow
 from .passage_view import PassageView
+from .permission import Permission
 from .pinned_agent import PinnedAgent
 from .problem import Problem
 from .publish_agent import PublishAgent
@@ -49,6 +64,8 @@ from .publish_skill import PublishSkill
 from .publish_workflow import PublishWorkflow
 from .published import Published
 from .question import Question
+from .realtime_session import RealtimeSession
+from .rename import Rename
 from .run_list import RunList
 from .run_view import RunView
 from .saved_agent_version import SavedAgentVersion
@@ -60,6 +77,7 @@ from .skill_markdown import SkillMarkdown
 from .skill_summary import SkillSummary
 from .space_list import SpaceList
 from .space_view import SpaceView
+from .speak import Speak
 from .standing_view import StandingView
 from .start_run import StartRun
 from .step_type_0 import StepType0
@@ -86,7 +104,9 @@ from .tool_call_view import ToolCallView
 from .tool_list import ToolList
 from .tool_view import ToolView
 from .topic_message import TopicMessage
+from .transcript import Transcript
 from .triggers import Triggers
+from .trust import Trust
 from .verified import Verified
 from .version_view import VersionView
 from .waiting_list import WaitingList
@@ -103,8 +123,10 @@ __all__ = (
     "AgentList",
     "AgentView",
     "BudgetView",
+    "Catalog",
     "CatalogList",
     "CatalogView",
+    "Choice",
     "CollectionView",
     "DataAccessView",
     "Decision",
@@ -115,11 +137,20 @@ __all__ = (
     "EraseRequest",
     "FileEntry",
     "FileList",
+    "Group",
     "IdentityView",
     "Import",
     "ImportView",
     "Incomplete",
+    "InstallChange",
+    "InstallChangePermissionsType0",
+    "Installed",
+    "InstalledList",
+    "InstalledPermissions",
+    "Kind",
     "LeftOut",
+    "Listing",
+    "ListingTools",
     "McpConnection",
     "McpTool",
     "McpToolInputSchema",
@@ -133,13 +164,17 @@ __all__ = (
     "NewCollection",
     "NewDocument",
     "NewIdentity",
+    "NewInstall",
+    "NewInstallPermissions",
     "NewMcpConnection",
     "NewMessage",
+    "NewSession",
     "NewSpace",
     "NewThread",
     "NewVersion",
     "NewWorkflow",
     "PassageView",
+    "Permission",
     "PinnedAgent",
     "Problem",
     "PublishAgent",
@@ -147,6 +182,8 @@ __all__ = (
     "PublishWorkflow",
     "Published",
     "Question",
+    "RealtimeSession",
+    "Rename",
     "RunList",
     "RunView",
     "SavedAgentVersion",
@@ -158,6 +195,7 @@ __all__ = (
     "SkillSummary",
     "SpaceList",
     "SpaceView",
+    "Speak",
     "StandingView",
     "StartRun",
     "StepType0",
@@ -184,7 +222,9 @@ __all__ = (
     "ToolList",
     "ToolView",
     "TopicMessage",
+    "Transcript",
     "Triggers",
+    "Trust",
     "Verified",
     "VersionView",
     "WaitingList",

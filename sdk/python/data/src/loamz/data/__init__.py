@@ -15,7 +15,7 @@ Module-level helpers connect lazily and discover their connection, so agent code
 
 Inside a Loamz code-interpreter sandbox the connection is a Unix socket mounted at `/run/loamz-data` and the workspace is in
 `LOAMZ_DATA_WORKSPACE`. The sandbox holds no credential: the host's gateway behind the socket speaks for the run's person, so
-there is nothing for agent code to print. Elsewhere set `LOAMZ_ENDPOINT`, `LOAMZ_DATA_WORKSPACE` and a credential
+there is nothing for agent code to print. Elsewhere set `LOAMZ_URL`, `LOAMZ_DATA_WORKSPACE` and a credential
 (`LOAMZ_TOKEN`, or `LOAMZ_CLIENT_ID`, `LOAMZ_CLIENT_SECRET` and `LOAMZ_ISSUER`; see `loamz.identity`).
 
 The core depends only on httpx. `sd.sql` needs the Arrow extra (`pip install 'loamz-data[arrow]'`); `sd.rows` returns plain values
@@ -58,7 +58,7 @@ def _from_environment(endpoint: str | None, credential: TokenSource) -> tuple[st
     endpoint = endpoint or default_endpoint()
     if not endpoint:
         raise RuntimeError(
-            "No Loamz Data connection: not in a sandbox, and LOAMZ_ENDPOINT (or a ~/.loamz/config profile) is not set."
+            "No Loamz Data connection: not in a sandbox, and LOAMZ_URL (or a ~/.loamz/config profile) is not set."
         )
     return endpoint, credential or DefaultLoamzCredential()
 
