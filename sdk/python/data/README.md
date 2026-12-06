@@ -23,7 +23,7 @@ ld.describe("main.nyc.yellow")
 ```
 
 Inside a Loamz code-interpreter sandbox the connection is discovered (`/run/loamz-data`). Elsewhere set
-`LOAMZ_ENDPOINT` and a credential (`LOAMZ_TOKEN`, or `LOAMZ_CLIENT_ID`, `LOAMZ_CLIENT_SECRET`, `LOAMZ_ISSUER`; or a
+`LOAMZ_URL` and a credential (`LOAMZ_TOKEN`, or `LOAMZ_CLIENT_ID`, `LOAMZ_CLIENT_SECRET`, `LOAMZ_ISSUER`; or a
 `~/.loamz/config` profile), or build a client:
 
 ```python

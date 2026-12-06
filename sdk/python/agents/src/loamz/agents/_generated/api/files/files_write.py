@@ -7,7 +7,7 @@ import httpx2
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.problem import Problem
-from ...types import Response
+from ...types import File, Response
 
 
 def _get_kwargs(
@@ -15,7 +15,7 @@ def _get_kwargs(
     volume: str,
     path: str,
     *,
-    body: list[int],
+    body: File,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
@@ -85,7 +85,7 @@ def sync_detailed(
     path: str,
     *,
     client: AuthenticatedClient | Client,
-    body: list[int],
+    body: File,
 ) -> Response[Any | Problem]:
     """Write a file (at most 20 MiB), replacing one of the same name. Members.
 
@@ -93,7 +93,7 @@ def sync_detailed(
         ws (str):
         volume (str):
         path (str):
-        body (list[int]):
+        body (File):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -123,7 +123,7 @@ def sync(
     path: str,
     *,
     client: AuthenticatedClient | Client,
-    body: list[int],
+    body: File,
 ) -> Any | Problem | None:
     """Write a file (at most 20 MiB), replacing one of the same name. Members.
 
@@ -131,7 +131,7 @@ def sync(
         ws (str):
         volume (str):
         path (str):
-        body (list[int]):
+        body (File):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -156,7 +156,7 @@ async def asyncio_detailed(
     path: str,
     *,
     client: AuthenticatedClient | Client,
-    body: list[int],
+    body: File,
 ) -> Response[Any | Problem]:
     """Write a file (at most 20 MiB), replacing one of the same name. Members.
 
@@ -164,7 +164,7 @@ async def asyncio_detailed(
         ws (str):
         volume (str):
         path (str):
-        body (list[int]):
+        body (File):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -192,7 +192,7 @@ async def asyncio(
     path: str,
     *,
     client: AuthenticatedClient | Client,
-    body: list[int],
+    body: File,
 ) -> Any | Problem | None:
     """Write a file (at most 20 MiB), replacing one of the same name. Members.
 
@@ -200,7 +200,7 @@ async def asyncio(
         ws (str):
         volume (str):
         path (str):
-        body (list[int]):
+        body (File):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

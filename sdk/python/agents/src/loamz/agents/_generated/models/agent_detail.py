@@ -23,6 +23,7 @@ class AgentDetail:
         mine (bool): Whether the caller made it.
         name (str):
         published_version (int): The version the workspace talks to; 0 when none is published.
+        summary (str): The start of what the agent is told, for a list to show what it is for; empty when there is none.
         updated_ms (int):
         versions (list[VersionView]): The owner sees every version, newest first; anyone else only the published one.
     """
@@ -33,6 +34,7 @@ class AgentDetail:
     mine: bool
     name: str
     published_version: int
+    summary: str
     updated_ms: int
     versions: list[VersionView]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -49,6 +51,8 @@ class AgentDetail:
         name = self.name
 
         published_version = self.published_version
+
+        summary = self.summary
 
         updated_ms = self.updated_ms
 
@@ -67,6 +71,7 @@ class AgentDetail:
                 "mine": mine,
                 "name": name,
                 "published_version": published_version,
+                "summary": summary,
                 "updated_ms": updated_ms,
                 "versions": versions,
             }
@@ -91,6 +96,8 @@ class AgentDetail:
 
         published_version = d.pop("published_version")
 
+        summary = d.pop("summary")
+
         updated_ms = d.pop("updated_ms")
 
         versions = []
@@ -107,6 +114,7 @@ class AgentDetail:
             mine=mine,
             name=name,
             published_version=published_version,
+            summary=summary,
             updated_ms=updated_ms,
             versions=versions,
         )
