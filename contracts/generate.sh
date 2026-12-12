@@ -11,7 +11,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 # Operations the engine marks `x-internal` (its own protocols: the runner, WebDAV, the proxies) are not part of what a client offers.
 # The only other change to the description: raw bytes (`application/octet-stream`) are typed as binary.
-python3 - "$spec" "$work/spec.yaml" <<'PY'
+uv run --quiet --no-project --with "pyyaml==6.0.3" python3 - "$spec" "$work/spec.yaml" <<'PY'
 import sys
 import yaml
 
