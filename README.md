@@ -19,7 +19,7 @@ df = client.sql("SELECT region, count(*) AS n FROM shop.main.sales GROUP BY 1")
 ```
 
 Clients are thin: they call the API and never import an engine or a server (enforced by `.importlinter`). The open
-server lives in [loamz/loamz-server](https://github.com/loamz/loamz-server).
+servers live in [loamz-data](https://github.com/loamz/loamz-data) and [loamz-agents](https://github.com/loamz/loamz-agents).
 
 ```bash
 uv sync --all-packages --all-groups
