@@ -6,25 +6,22 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="WaitingView")
+T = TypeVar("T", bound="ApprovalStep")
 
 
 @_attrs_define
-class WaitingView:
-    """A step that waits for a decision.
-
+class ApprovalStep:
+    """
     Attributes:
         run_id (str):
         started_by (str):
         step_id (str):
-        waiting_since_ms (int):
         workflow_name (str):
     """
 
     run_id: str
     started_by: str
     step_id: str
-    waiting_since_ms: int
     workflow_name: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -35,8 +32,6 @@ class WaitingView:
 
         step_id = self.step_id
 
-        waiting_since_ms = self.waiting_since_ms
-
         workflow_name = self.workflow_name
 
         field_dict: dict[str, Any] = {}
@@ -46,7 +41,6 @@ class WaitingView:
                 "run_id": run_id,
                 "started_by": started_by,
                 "step_id": step_id,
-                "waiting_since_ms": waiting_since_ms,
                 "workflow_name": workflow_name,
             }
         )
@@ -62,20 +56,17 @@ class WaitingView:
 
         step_id = d.pop("step_id")
 
-        waiting_since_ms = d.pop("waiting_since_ms")
-
         workflow_name = d.pop("workflow_name")
 
-        waiting_view = cls(
+        approval_step = cls(
             run_id=run_id,
             started_by=started_by,
             step_id=step_id,
-            waiting_since_ms=waiting_since_ms,
             workflow_name=workflow_name,
         )
 
-        waiting_view.additional_properties = d
-        return waiting_view
+        approval_step.additional_properties = d
+        return approval_step
 
     @property
     def additional_keys(self) -> list[str]:

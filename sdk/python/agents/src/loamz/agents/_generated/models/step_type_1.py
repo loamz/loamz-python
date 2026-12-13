@@ -14,7 +14,7 @@ T = TypeVar("T", bound="StepType1")
 
 @_attrs_define
 class StepType1:
-    """A person decides before anything after it runs.
+    """A person decides before anything after it runs. The message may use what a prompt may.
 
     Attributes:
         id (str): Letters, digits, `_` and `-`; unique in the workflow.

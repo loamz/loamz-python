@@ -1,25 +1,24 @@
 from http import HTTPStatus
-from typing import Any, cast
+from typing import Any
 from urllib.parse import quote
 
 import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.approval_list import ApprovalList
 from ...models.problem import Problem
 from ...types import Response
 
 
 def _get_kwargs(
     ws: str,
-    run: str,
 ) -> dict[str, Any]:
 
     _kwargs: dict[str, Any] = {
-        "method": "post",
-        "url": "/api/v1/workspaces/{ws}/workflow-runs/{run}/cancel".format(
+        "method": "get",
+        "url": "/api/v1/workspaces/{ws}/approvals".format(
             ws=quote(str(ws), safe=""),
-            run=quote(str(run), safe=""),
         ),
     }
 
@@ -28,10 +27,11 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Any | Problem | None:
-    if response.status_code == 204:
-        response_204 = cast(Any, None)
-        return response_204
+) -> ApprovalList | Problem | None:
+    if response.status_code == 200:
+        response_200 = ApprovalList.from_dict(response.json())
+
+        return response_200
 
     if response.status_code == 401:
         response_401 = Problem.from_dict(response.json())
@@ -43,11 +43,6 @@ def _parse_response(
 
         return response_404
 
-    if response.status_code == 409:
-        response_409 = Problem.from_dict(response.json())
-
-        return response_409
-
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -56,7 +51,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Any | Problem]:
+) -> Response[ApprovalList | Problem]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -67,27 +62,25 @@ def _build_response(
 
 def sync_detailed(
     ws: str,
-    run: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | Problem]:
-    """Cancel a run that is going: its steps that have not ended are skipped.
+) -> Response[ApprovalList | Problem]:
+    """What waits for the caller to decide: in their conversations, in runs they started and in workflows
+    they made.
 
     Args:
         ws (str):
-        run (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | Problem]
+        Response[ApprovalList | Problem]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
-        run=run,
     )
 
     response = client.get_httpx_client().request(
@@ -99,54 +92,50 @@ def sync_detailed(
 
 def sync(
     ws: str,
-    run: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | Problem | None:
-    """Cancel a run that is going: its steps that have not ended are skipped.
+) -> ApprovalList | Problem | None:
+    """What waits for the caller to decide: in their conversations, in runs they started and in workflows
+    they made.
 
     Args:
         ws (str):
-        run (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | Problem
+        ApprovalList | Problem
     """
 
     return sync_detailed(
         ws=ws,
-        run=run,
         client=client,
     ).parsed
 
 
 async def asyncio_detailed(
     ws: str,
-    run: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | Problem]:
-    """Cancel a run that is going: its steps that have not ended are skipped.
+) -> Response[ApprovalList | Problem]:
+    """What waits for the caller to decide: in their conversations, in runs they started and in workflows
+    they made.
 
     Args:
         ws (str):
-        run (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | Problem]
+        Response[ApprovalList | Problem]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
-        run=run,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -156,28 +145,26 @@ async def asyncio_detailed(
 
 async def asyncio(
     ws: str,
-    run: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | Problem | None:
-    """Cancel a run that is going: its steps that have not ended are skipped.
+) -> ApprovalList | Problem | None:
+    """What waits for the caller to decide: in their conversations, in runs they started and in workflows
+    they made.
 
     Args:
         ws (str):
-        run (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | Problem
+        ApprovalList | Problem
     """
 
     return (
         await asyncio_detailed(
             ws=ws,
-            run=run,
             client=client,
         )
     ).parsed

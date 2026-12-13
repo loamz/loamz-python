@@ -6,27 +6,32 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="Answer")
+T = TypeVar("T", bound="ApprovalCall")
 
 
 @_attrs_define
-class Answer:
+class ApprovalCall:
     """
     Attributes:
-        approve (bool):
+        arguments (Any):
+        tool (str):
     """
 
-    approve: bool
+    arguments: Any
+    tool: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        approve = self.approve
+        arguments = self.arguments
+
+        tool = self.tool
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "approve": approve,
+                "arguments": arguments,
+                "tool": tool,
             }
         )
 
@@ -35,14 +40,17 @@ class Answer:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        approve = d.pop("approve")
+        arguments = d.pop("arguments")
 
-        answer = cls(
-            approve=approve,
+        tool = d.pop("tool")
+
+        approval_call = cls(
+            arguments=arguments,
+            tool=tool,
         )
 
-        answer.additional_properties = d
-        return answer
+        approval_call.additional_properties = d
+        return approval_call
 
     @property
     def additional_keys(self) -> list[str]:

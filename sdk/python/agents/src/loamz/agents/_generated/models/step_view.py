@@ -14,7 +14,6 @@ class StepView:
     """How far one step of a run has got.
 
     Attributes:
-        attempt (int):
         decided_by (str): Who decided an approval.
         error (str):
         id (str):
@@ -22,7 +21,6 @@ class StepView:
         state (str): `pending`, `running`, `awaiting_approval`, `succeeded`, `failed` or `skipped`.
     """
 
-    attempt: int
     decided_by: str
     error: str
     id: str
@@ -31,8 +29,6 @@ class StepView:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        attempt = self.attempt
-
         decided_by = self.decided_by
 
         error = self.error
@@ -47,7 +43,6 @@ class StepView:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "attempt": attempt,
                 "decided_by": decided_by,
                 "error": error,
                 "id": id,
@@ -61,8 +56,6 @@ class StepView:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        attempt = d.pop("attempt")
-
         decided_by = d.pop("decided_by")
 
         error = d.pop("error")
@@ -74,7 +67,6 @@ class StepView:
         state = d.pop("state")
 
         step_view = cls(
-            attempt=attempt,
             decided_by=decided_by,
             error=error,
             id=id,
