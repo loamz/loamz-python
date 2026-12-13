@@ -1,6 +1,6 @@
-"""What a streaming run tells, read from server-sent events: `run.started`, `message.delta`, `tool.started`, `tool.finished` and
-then `run.completed` or `run.failed`. The server-sent format is a dozen lines, written here; what each event carries is the
-generated `StreamEvent` of the API description."""
+"""What happens in a conversation, read from server-sent events: `message.taken`, `run.started`, `message.delta`, `tool.started`,
+`tool.finished` and then `run.completed`, `run.waiting` or `run.failed`. The server-sent format is a dozen lines, written here; what
+each event carries is the generated `StreamEvent` of the API description."""
 
 from __future__ import annotations
 
@@ -11,25 +11,55 @@ from dataclasses import dataclass
 import httpx
 
 from loamz.agents._generated.models import (
-    StreamEventType0,
-    StreamEventType1,
-    StreamEventType2,
-    StreamEventType3,
-    StreamEventType4,
-    StreamEventType5,
+    Accepted,
+    SessionDetail,
+    SessionState,
 )
+from loamz.agents._generated.models import (
+    StreamEventType0 as MessageTaken,
+)
+from loamz.agents._generated.models import (
+    StreamEventType1 as RunStarted,
+)
+from loamz.agents._generated.models import (
+    StreamEventType2 as MessageDelta,
+)
+from loamz.agents._generated.models import (
+    StreamEventType3 as MessageReset,
+)
+from loamz.agents._generated.models import (
+    StreamEventType4 as ToolStarted,
+)
+from loamz.agents._generated.models import (
+    StreamEventType5 as ToolFinished,
+)
+from loamz.agents._generated.models import (
+    StreamEventType6 as RunCompleted,
+)
+from loamz.agents._generated.models import (
+    StreamEventType7 as RunWaiting,
+)
+from loamz.agents._generated.models import (
+    StreamEventType8 as RunFailed,
+)
+from loamz.agents._generated.models import (
+    StreamEventType9 as SessionChanged,
+)
+from loamz.agents._generated.models.stream_event_type_9_type import StreamEventType9Type
 
 StreamEvent = (
-    StreamEventType0
-    | StreamEventType1
-    | StreamEventType2
-    | StreamEventType3
-    | StreamEventType4
-    | StreamEventType5
+    MessageTaken
+    | RunStarted
+    | MessageDelta
+    | MessageReset
+    | ToolStarted
+    | ToolFinished
+    | RunCompleted
+    | RunWaiting
+    | RunFailed
+    | SessionChanged
 )
-"""One event, as the generated model of its kind (`run.started` is `StreamEventType0`, ... `run.failed` is `StreamEventType5`)."""
-
-END = ("run.completed", "run.failed")
+"""One event. The generator numbers the kinds; here they have names."""
 
 
 def _body(data: object) -> StreamEvent | None:
@@ -37,24 +67,32 @@ def _body(data: object) -> StreamEvent | None:
     if not isinstance(data, dict):
         return None
     match data.get("type"):
+        case "message.taken":
+            return MessageTaken.from_dict(data)
         case "run.started":
-            return StreamEventType0.from_dict(data)
+            return RunStarted.from_dict(data)
         case "message.delta":
-            return StreamEventType1.from_dict(data)
+            return MessageDelta.from_dict(data)
+        case "message.reset":
+            return MessageReset.from_dict(data)
         case "tool.started":
-            return StreamEventType2.from_dict(data)
+            return ToolStarted.from_dict(data)
         case "tool.finished":
-            return StreamEventType3.from_dict(data)
+            return ToolFinished.from_dict(data)
         case "run.completed":
-            return StreamEventType4.from_dict(data)
+            return RunCompleted.from_dict(data)
+        case "run.waiting":
+            return RunWaiting.from_dict(data)
         case "run.failed":
-            return StreamEventType5.from_dict(data)
+            return RunFailed.from_dict(data)
+        case "session.changed":
+            return SessionChanged.from_dict(data)
     return None
 
 
 @dataclass(frozen=True)
 class Event:
-    #: The event's number in its run; pass the last one seen to `resume` to carry on from there.
+    #: The event's number in its conversation; pass the last one seen to `live` to carry on from there.
     id: int
     body: StreamEvent
 
@@ -65,11 +103,44 @@ class Event:
     @property
     def text(self) -> str:
         """The piece of the answer this event carries (only `message.delta` has one)."""
-        return self.body.text if isinstance(self.body, StreamEventType1) else ""
+        return self.body.text if isinstance(self.body, MessageDelta) else ""
 
     @property
     def ends_the_run(self) -> bool:
-        return self.name in END
+        return isinstance(self.body, RunCompleted | RunWaiting | RunFailed)
+
+
+class Turn:
+    """Which events of a conversation are the answer to one message, and where to go on when the stream broke."""
+
+    def __init__(self, sent: Accepted) -> None:
+        self._message = sent.id
+        self._taken = False
+        #: The number of the last event seen.
+        self.seen = sent.live
+        self.over = False
+        #: Some events are gone: the conversation has to be read.
+        self.behind = False
+
+    def take(self, event: Event) -> bool:
+        """Whether the event belongs to the answer."""
+        self.seen = event.id
+        if isinstance(event.body, SessionChanged):
+            self.behind = True
+            return False
+        if isinstance(event.body, MessageTaken) and event.body.id == self._message:
+            self._taken = True
+        self.over = self._taken and event.ends_the_run
+        return self._taken
+
+    def look(self, at: SessionDetail) -> Event | None:
+        """After a break: goes on if the agent still works, or says with `session.changed` that the rest is in the conversation."""
+        self.behind = False
+        if at.state in (SessionState.QUEUED, SessionState.WORKING):
+            self._taken |= any(m.id == self._message and not m.unread for m in at.messages)
+            return None
+        self.over = True
+        return Event(at.live, SessionChanged(StreamEventType9Type.SESSION_CHANGED))
 
 
 class _Parser:

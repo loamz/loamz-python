@@ -15,16 +15,28 @@ T = TypeVar("T", bound="StreamEventType5")
 class StreamEventType5:
     """
     Attributes:
-        reason (str):
+        id (str):
+        name (str):
+        ok (bool):
+        output (str):
         type_ (StreamEventType5Type):
     """
 
-    reason: str
+    id: str
+    name: str
+    ok: bool
+    output: str
     type_: StreamEventType5Type
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        reason = self.reason
+        id = self.id
+
+        name = self.name
+
+        ok = self.ok
+
+        output = self.output
 
         type_ = self.type_.value
 
@@ -32,7 +44,10 @@ class StreamEventType5:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "reason": reason,
+                "id": id,
+                "name": name,
+                "ok": ok,
+                "output": output,
                 "type": type_,
             }
         )
@@ -42,12 +57,21 @@ class StreamEventType5:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        reason = d.pop("reason")
+        id = d.pop("id")
+
+        name = d.pop("name")
+
+        ok = d.pop("ok")
+
+        output = d.pop("output")
 
         type_ = StreamEventType5Type(d.pop("type"))
 
         stream_event_type_5 = cls(
-            reason=reason,
+            id=id,
+            name=name,
+            ok=ok,
+            output=output,
             type_=type_,
         )
 

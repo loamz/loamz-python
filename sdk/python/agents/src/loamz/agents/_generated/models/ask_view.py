@@ -6,28 +6,48 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="NewMessage")
+T = TypeVar("T", bound="AskView")
 
 
 @_attrs_define
-class NewMessage:
-    """What the person says.
+class AskView:
+    """What the agent asks before it goes on.
 
     Attributes:
-        text (str):
+        arguments (Any):
+        created_ms (int):
+        id (str): Answer it with `POST /approvals/{id}`.
+        question (str):
+        tool (str):
     """
 
-    text: str
+    arguments: Any
+    created_ms: int
+    id: str
+    question: str
+    tool: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        text = self.text
+        arguments = self.arguments
+
+        created_ms = self.created_ms
+
+        id = self.id
+
+        question = self.question
+
+        tool = self.tool
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "text": text,
+                "arguments": arguments,
+                "created_ms": created_ms,
+                "id": id,
+                "question": question,
+                "tool": tool,
             }
         )
 
@@ -36,14 +56,26 @@ class NewMessage:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        text = d.pop("text")
+        arguments = d.pop("arguments")
 
-        new_message = cls(
-            text=text,
+        created_ms = d.pop("created_ms")
+
+        id = d.pop("id")
+
+        question = d.pop("question")
+
+        tool = d.pop("tool")
+
+        ask_view = cls(
+            arguments=arguments,
+            created_ms=created_ms,
+            id=id,
+            question=question,
+            tool=tool,
         )
 
-        new_message.additional_properties = d
-        return new_message
+        ask_view.additional_properties = d
+        return ask_view
 
     @property
     def additional_keys(self) -> list[str]:

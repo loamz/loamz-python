@@ -7,7 +7,7 @@ import httpx2
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.problem import Problem
-from ...models.thread_detail import ThreadDetail
+from ...models.session_detail import SessionDetail
 from ...types import Response
 
 
@@ -18,7 +18,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/api/v1/workspaces/{ws}/threads/{id}".format(
+        "url": "/api/v1/workspaces/{ws}/sessions/{id}".format(
             ws=quote(str(ws), safe=""),
             id=quote(str(id), safe=""),
         ),
@@ -29,9 +29,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Problem | ThreadDetail | None:
+) -> Problem | SessionDetail | None:
     if response.status_code == 200:
-        response_200 = ThreadDetail.from_dict(response.json())
+        response_200 = SessionDetail.from_dict(response.json())
 
         return response_200
 
@@ -53,7 +53,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Problem | ThreadDetail]:
+) -> Response[Problem | SessionDetail]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -67,8 +67,8 @@ def sync_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Problem | ThreadDetail]:
-    """A conversation and everything said in it, including what the tools answered.
+) -> Response[Problem | SessionDetail]:
+    """A conversation: everything said in it, including what the tools answered, and how it stands.
 
     Args:
         ws (str):
@@ -79,7 +79,7 @@ def sync_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Problem | ThreadDetail]
+        Response[Problem | SessionDetail]
     """
 
     kwargs = _get_kwargs(
@@ -99,8 +99,8 @@ def sync(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Problem | ThreadDetail | None:
-    """A conversation and everything said in it, including what the tools answered.
+) -> Problem | SessionDetail | None:
+    """A conversation: everything said in it, including what the tools answered, and how it stands.
 
     Args:
         ws (str):
@@ -111,7 +111,7 @@ def sync(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Problem | ThreadDetail
+        Problem | SessionDetail
     """
 
     return sync_detailed(
@@ -126,8 +126,8 @@ async def asyncio_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Problem | ThreadDetail]:
-    """A conversation and everything said in it, including what the tools answered.
+) -> Response[Problem | SessionDetail]:
+    """A conversation: everything said in it, including what the tools answered, and how it stands.
 
     Args:
         ws (str):
@@ -138,7 +138,7 @@ async def asyncio_detailed(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Problem | ThreadDetail]
+        Response[Problem | SessionDetail]
     """
 
     kwargs = _get_kwargs(
@@ -156,8 +156,8 @@ async def asyncio(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Problem | ThreadDetail | None:
-    """A conversation and everything said in it, including what the tools answered.
+) -> Problem | SessionDetail | None:
+    """A conversation: everything said in it, including what the tools answered, and how it stands.
 
     Args:
         ws (str):
@@ -168,7 +168,7 @@ async def asyncio(
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Problem | ThreadDetail
+        Problem | SessionDetail
     """
 
     return (

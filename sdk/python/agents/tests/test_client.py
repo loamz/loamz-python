@@ -8,10 +8,11 @@ import httpx
 import pytest
 import yaml
 
-from loamz.agents import Agent, AgentsClient
+from loamz.agents import Agent, AgentsClient, AsyncAgentsClient
 from loamz.agents._generated.types import File
 from loamz.agents.client import STREAMING
-from loamz.agents.models import AgentList, NewAgent, StreamEventType0
+from loamz.agents.events import RunStarted
+from loamz.agents.models import AgentList, NewAgent
 from loamz.core.exceptions import HttpResponseError
 
 SPEC = Path(__file__).parents[4] / "contracts" / "agents" / "v1" / "openapi.yaml"
@@ -111,54 +112,159 @@ def test_a_read_is_retried_when_the_server_is_briefly_unavailable_and_a_write_is
     assert calls == {"GET": 2, "POST": 1}
 
 
-SSE = (
-    'id: 1\nevent: run.started\ndata: {"type":"run.started","run_id":"r1","model":"m"}\n\n'
-    ": keep-alive\n\n"
-    'id: 2\nevent: message.delta\ndata: {"type":"message.delta","text":"Hel"}\n\n'
-    'id: 3\nevent: message.delta\ndata: {"type":"message.delta","text":"lo"}\n\n'
-    'id: 4\nevent: run.completed\ndata: {"type":"run.completed","text":"Hello","input_tokens":3,"output_tokens":2}\n\n'
+def sse(*events: tuple[int, dict[str, object]]) -> str:
+    return "".join(f"id: {n}\nevent: {e['type']}\ndata: {json.dumps(e)}\n\n" for n, e in events)
+
+
+def taken(message: str) -> dict[str, object]:
+    return {
+        "type": "message.taken",
+        "id": message,
+        "cause": "message",
+        "text": "hi",
+        "files": [],
+        "created_ms": 1,
+    }
+
+
+def delta(text: str) -> dict[str, object]:
+    return {"type": "message.delta", "text": text}
+
+
+def completed(text: str) -> dict[str, object]:
+    return {"type": "run.completed", "text": text, "input_tokens": 3, "output_tokens": 2}
+
+
+START = {"type": "run.started", "run_id": "r1", "model": "m"}
+ANSWER = (
+    # The end of what an earlier message led to is not the answer.
+    sse((11, completed("earlier")))
+    + ": keep-alive\n\n"
+    + sse((12, taken("m1")), (13, START), (14, delta("Hel")), (15, delta("lo")))
+    + sse((16, completed("Hello")), (17, delta("what comes later")))
 )
 
 
-def test_a_conversation_streams_its_events_and_can_be_resumed_from_the_last_one_seen():
-    urls = []
+class Server:
+    """A stand-in with one conversation: it accepts a message and gives out `streams`, one for each time the client listens."""
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        urls.append((request.method, request.url.path, request.url.query.decode()))
-        return httpx.Response(200, text=SSE, headers={"content-type": "text/event-stream"})
+    def __init__(self, *streams: str, **at: object) -> None:
+        self.streams = list(streams)
+        self.at = {"state": "idle", "messages": [], "live": 20} | at
+        self.log: list[tuple[str, str]] = []
 
-    with client(handler) as c:
-        got = list(c.chat("t1", "hi", workspace=WS))
-        again = list(c.resume("t1", "r1", after=2, workspace=WS))
-    assert [e.name for e in got] == [
-        "run.started",
-        "message.delta",
-        "message.delta",
-        "run.completed",
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        path = request.url.path.removeprefix(f"/api/v1/workspaces/{WS}/")
+        self.log.append(
+            (request.method, path + (f"?{q}" if (q := request.url.query.decode()) else ""))
+        )
+        about = {"id": "s1", "title": "", "agent_id": "a1", "created_ms": 1, "updated_ms": 1}
+        if path.endswith("/messages"):
+            assert json.loads(request.content) == {"text": "hi"}
+            return httpx.Response(202, json={"id": "m1", "live": 10})
+        if path.endswith("/live"):
+            return httpx.Response(
+                200, text=self.streams.pop(0), headers={"content-type": "text/event-stream"}
+            )
+        if path == "sessions":
+            assert json.loads(request.content) == {"agent_id": "a1"}
+            return httpx.Response(201, json=about)
+        return httpx.Response(200, json=about | {"asks": []} | self.at)
+
+
+def said(id: str, role: str, text: str, unread: bool = False) -> dict[str, object]:
+    return {
+        "id": id,
+        "role": role,
+        "text": text,
+        "calls": [],
+        "failed": False,
+        "files": [],
+        "unread": unread,
+        "created_ms": 1,
+    }
+
+
+@pytest.fixture(autouse=True)
+def no_pause(monkeypatch):
+    monkeypatch.setattr("loamz.agents.client.PAUSE", 0)
+
+
+def test_a_message_is_sent_and_its_answer_is_read_from_the_stream_of_the_conversation():
+    server = Server(ANSWER, ANSWER)
+    with client(server, workspace=WS) as c:
+        got = list(c.chat("s1", "hi"))
+        all_of_it = list(c.live("s1"))
+    assert [(e.id, e.name) for e in got] == [
+        (12, "message.taken"),
+        (13, "run.started"),
+        (14, "message.delta"),
+        (15, "message.delta"),
+        (16, "run.completed"),
     ]
     assert "".join(e.text for e in got) == "Hello"
-    assert [e.id for e in got] == [1, 2, 3, 4]
-    assert isinstance(got[0].body, StreamEventType0) and got[0].body.run_id == "r1"
+    assert isinstance(got[1].body, RunStarted) and got[1].body.run_id == "r1"
     assert got[-1].ends_the_run
-    assert urls[0][:2] == ("POST", f"/api/v1/workspaces/{WS}/threads/t1/messages")
-    assert urls[1] == ("GET", f"/api/v1/workspaces/{WS}/threads/t1/runs/r1/events", "after=2")
-    assert len(again) == 4
+    assert len(all_of_it) == 7
+    assert server.log == [
+        ("POST", "sessions/s1/messages"),
+        ("GET", "sessions/s1/live?after=10"),
+        ("GET", "sessions/s1/live"),
+    ]
 
 
-def test_a_refused_stream_is_a_typed_exception_before_any_event():
-    with client(lambda r: problem(409, "the thread is still answering")) as c:
+BREAKS = sse((12, taken("m1")), (13, START), (14, delta("Hel")))
+GAP = sse((40, {"type": "session.changed"}))
+
+
+@pytest.mark.parametrize("first", [BREAKS, GAP], ids=["broken", "gap"])
+def test_a_stream_that_breaks_is_taken_up_where_it_was_while_the_agent_still_works(first):
+    again = sse((50, {"type": "message.reset"}), (51, delta("Hello")), (52, completed("Hello")))
+    server = Server(first, again, state="working", messages=[said("m1", "user", "hi")])
+    with client(server, workspace=WS) as c:
+        got = list(c.chat("s1", "hi"))
+    assert [e.name for e in got][-3:] == ["message.reset", "message.delta", "run.completed"]
+    seen = 14 if first is BREAKS else 40
+    assert server.log[-2:] == [("GET", "sessions/s1"), ("GET", f"sessions/s1/live?after={seen}")]
+
+
+def test_an_answer_that_ended_while_nobody_listened_is_read_from_the_conversation():
+    both = [said("m1", "user", "hi"), said("a1", "assistant", "Hello")]
+    with client(Server(BREAKS, BREAKS, messages=both), workspace=WS) as c:
+        assert list(c.chat("s1", "hi"))[-1].name == "session.changed"
+        assert Agent(c, "a1").ask("hi", session="s1") == "Hello"
+    for at, reason in [
+        ({"state": "failed", "failure": "no model"}, "no model"),
+        ({"state": "waiting"}, "decision"),
+    ]:
+        with (
+            client(Server(BREAKS, **at), workspace=WS) as c,
+            pytest.raises(RuntimeError, match=reason),
+        ):
+            Agent(c, "a1").ask("hi", session="s1")
+
+
+async def test_the_asyncio_client_does_the_same():
+    again = sse((51, completed("Hello")))
+    server = Server(BREAKS, again, state="working", messages=[said("m1", "user", "hi")])
+    transport = httpx.MockTransport(server)
+    async with AsyncAgentsClient("http://agents.test", "t", transport=transport, workspace=WS) as c:
+        got = [e.name async for e in c.chat("s1", "hi")]
+    assert got == ["message.taken", "run.started", "message.delta", "run.completed"]
+
+
+def test_a_refused_message_is_a_typed_exception_before_any_event():
+    with client(lambda r: problem(409, "too many messages wait")) as c:
         with pytest.raises(HttpResponseError) as raised:
-            list(c.chat("t1", "hi", workspace=WS))
+            list(c.chat("s1", "hi", workspace=WS))
     assert raised.value.status == 409
 
 
 def test_an_agent_is_made_published_and_asked_in_a_new_conversation():
-    log = []
+    server = Server(ANSWER)
 
     def handler(request: httpx.Request) -> httpx.Response:
-        path = request.url.path
-        log.append((request.method, path))
-        if request.method == "POST" and path.endswith("/agents"):
+        if request.url.path.endswith("/agents"):
             return httpx.Response(
                 201,
                 json={
@@ -172,36 +278,30 @@ def test_an_agent_is_made_published_and_asked_in_a_new_conversation():
                     "updated_ms": 1,
                 },
             )
-        if path.endswith("/publish"):
+        if request.url.path.endswith("/publish"):
             assert json.loads(request.content) == {"version": 1}
             return httpx.Response(204)
-        if path.endswith("/threads"):
-            assert json.loads(request.content) == {"agent_id": "a1"}
-            return httpx.Response(
-                201,
-                json={"id": "t1", "title": "", "agent_id": "a1", "created_ms": 1, "updated_ms": 1},
-            )
-        return httpx.Response(200, text=SSE, headers={"content-type": "text/event-stream"})
+        return server(request)
 
     with client(handler) as c:
         agent = Agent.create(c, "analyst", instructions="You analyse.", publish=True, workspace=WS)
         assert agent.ask("hi") == "Hello"
-    assert [m for m, _ in log] == ["POST", "POST", "POST", "POST"]
+    assert server.log[0] == ("POST", "sessions")
 
 
-def test_a_failed_run_raises_from_ask_and_an_unknown_event_is_skipped():
-    failing = (
-        'id: 1\nevent: future.thing\ndata: {"type":"future.thing"}\n\n'
-        'id: 2\nevent: run.failed\ndata: {"type":"run.failed","reason":"no model"}\n\n'
-    )
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, text=failing, headers={"content-type": "text/event-stream"})
-
-    with client(handler) as c:
-        assert [e.name for e in c.chat("t1", "hi", workspace=WS)] == ["run.failed"]
-        with pytest.raises(RuntimeError, match="no model"):
-            Agent(c, "a1", WS).ask("hi", thread="t1")
+@pytest.mark.parametrize(
+    ("end", "reason"),
+    [
+        ({"type": "run.failed", "reason": "no model"}, "no model"),
+        ({"type": "run.waiting"}, "decision"),
+    ],
+)
+def test_ask_raises_when_there_is_no_answer_and_an_unknown_event_is_skipped(end, reason):
+    stream = sse((12, taken("m1")), (13, {"type": "future.thing"}), (14, end))
+    with client(Server(stream, stream), workspace=WS) as c:
+        assert [e.name for e in c.chat("s1", "hi")] == ["message.taken", end["type"]]
+        with pytest.raises(RuntimeError, match=reason):
+            Agent(c, "a1").ask("hi", session="s1")
 
 
 def test_the_audit_trail_is_a_pager_that_follows_next():
@@ -283,7 +383,7 @@ def test_without_a_workspace_or_address_the_error_says_what_to_set(monkeypatch):
         client(lambda r: httpx.Response(200)) as c,
         pytest.raises(LookupError, match="LOAMZ_WORKSPACE"),
     ):
-        list(c.chat("t1", "hi"))
+        list(c.chat("s1", "hi"))
 
 
 def test_the_vendored_description_is_the_one_its_hash_and_commit_say():

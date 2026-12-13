@@ -15,24 +15,24 @@ T = TypeVar("T", bound="StreamEventType4")
 class StreamEventType4:
     """
     Attributes:
-        input_tokens (int):
-        output_tokens (int):
-        text (str):
+        arguments (Any):
+        id (str):
+        name (str):
         type_ (StreamEventType4Type):
     """
 
-    input_tokens: int
-    output_tokens: int
-    text: str
+    arguments: Any
+    id: str
+    name: str
     type_: StreamEventType4Type
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        input_tokens = self.input_tokens
+        arguments = self.arguments
 
-        output_tokens = self.output_tokens
+        id = self.id
 
-        text = self.text
+        name = self.name
 
         type_ = self.type_.value
 
@@ -40,9 +40,9 @@ class StreamEventType4:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "input_tokens": input_tokens,
-                "output_tokens": output_tokens,
-                "text": text,
+                "arguments": arguments,
+                "id": id,
+                "name": name,
                 "type": type_,
             }
         )
@@ -52,18 +52,18 @@ class StreamEventType4:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        input_tokens = d.pop("input_tokens")
+        arguments = d.pop("arguments")
 
-        output_tokens = d.pop("output_tokens")
+        id = d.pop("id")
 
-        text = d.pop("text")
+        name = d.pop("name")
 
         type_ = StreamEventType4Type(d.pop("type"))
 
         stream_event_type_4 = cls(
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            text=text,
+            arguments=arguments,
+            id=id,
+            name=name,
             type_=type_,
         )
 

@@ -15,16 +15,20 @@ T = TypeVar("T", bound="StreamEventType1")
 class StreamEventType1:
     """
     Attributes:
-        text (str):
+        model (str):
+        run_id (str):
         type_ (StreamEventType1Type):
     """
 
-    text: str
+    model: str
+    run_id: str
     type_: StreamEventType1Type
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        text = self.text
+        model = self.model
+
+        run_id = self.run_id
 
         type_ = self.type_.value
 
@@ -32,7 +36,8 @@ class StreamEventType1:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "text": text,
+                "model": model,
+                "run_id": run_id,
                 "type": type_,
             }
         )
@@ -42,12 +47,15 @@ class StreamEventType1:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        text = d.pop("text")
+        model = d.pop("model")
+
+        run_id = d.pop("run_id")
 
         type_ = StreamEventType1Type(d.pop("type"))
 
         stream_event_type_1 = cls(
-            text=text,
+            model=model,
+            run_id=run_id,
             type_=type_,
         )
 

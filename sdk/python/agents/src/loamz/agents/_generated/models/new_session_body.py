@@ -8,16 +8,16 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
-T = TypeVar("T", bound="NewThread")
+T = TypeVar("T", bound="NewSessionBody")
 
 
 @_attrs_define
-class NewThread:
-    """What to make a thread with. Both are optional.
+class NewSessionBody:
+    """What to start a conversation with. Both are optional.
 
     Attributes:
         agent_id (None | str | Unset): An agent of the workspace to talk to; left out, the plain assistant.
-        title (None | str | Unset): Left out, the thread is titled by what is first said in it.
+        title (None | str | Unset): Left out, it is titled by what is first said in it.
     """
 
     agent_id: None | str | Unset = UNSET
@@ -69,13 +69,13 @@ class NewThread:
 
         title = _parse_title(d.pop("title", UNSET))
 
-        new_thread = cls(
+        new_session_body = cls(
             agent_id=agent_id,
             title=title,
         )
 
-        new_thread.additional_properties = d
-        return new_thread
+        new_session_body.additional_properties = d
+        return new_session_body
 
     @property
     def additional_keys(self) -> list[str]:

@@ -6,11 +6,11 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="ThreadView")
+T = TypeVar("T", bound="SessionView")
 
 
 @_attrs_define
-class ThreadView:
+class SessionView:
     """A conversation with an agent.
 
     Attributes:
@@ -66,7 +66,7 @@ class ThreadView:
 
         updated_ms = d.pop("updated_ms")
 
-        thread_view = cls(
+        session_view = cls(
             agent_id=agent_id,
             created_ms=created_ms,
             id=id,
@@ -74,8 +74,8 @@ class ThreadView:
             updated_ms=updated_ms,
         )
 
-        thread_view.additional_properties = d
-        return thread_view
+        session_view.additional_properties = d
+        return session_view
 
     @property
     def additional_keys(self) -> list[str]:
