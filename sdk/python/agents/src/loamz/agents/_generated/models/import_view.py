@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Self, TypeVar
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.incomplete import Incomplete
@@ -34,6 +36,8 @@ class ImportView:
         total (int): Files selected, and how many of them have been dealt with.
         unchanged (int): Files whose text had not changed since they were last indexed.
         volume (str):
+        connection_id (None | str | Unset): The connection the volume is in; none for a volume that this server keeps
+            itself.
     """
 
     created_ms: int
@@ -51,6 +55,7 @@ class ImportView:
     total: int
     unchanged: int
     volume: str
+    connection_id: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -90,6 +95,12 @@ class ImportView:
 
         volume = self.volume
 
+        connection_id: None | str | Unset
+        if isinstance(self.connection_id, Unset):
+            connection_id = UNSET
+        else:
+            connection_id = self.connection_id
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -111,6 +122,8 @@ class ImportView:
                 "volume": volume,
             }
         )
+        if connection_id is not UNSET:
+            field_dict["connection_id"] = connection_id
 
         return field_dict
 
@@ -160,6 +173,15 @@ class ImportView:
 
         volume = d.pop("volume")
 
+        def _parse_connection_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        connection_id = _parse_connection_id(d.pop("connection_id", UNSET))
+
         import_view = cls(
             created_ms=created_ms,
             done=done,
@@ -176,6 +198,7 @@ class ImportView:
             total=total,
             unchanged=unchanged,
             volume=volume,
+            connection_id=connection_id,
         )
 
         import_view.additional_properties = d

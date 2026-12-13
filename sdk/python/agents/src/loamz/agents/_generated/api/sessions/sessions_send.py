@@ -96,8 +96,8 @@ def sync_detailed(
     """Say something in a conversation; the answer comes on its stream.
 
      The message is saved and will be answered, also when the client goes away. It may be sent while the
-    agent is still answering: it reads the message at its next step. An agent reads data as the person
-    and only in the catalogs it was given.
+    agent is still answering: it reads the message at its next step. An agent uses connections as the
+    person, and only the parts of them that it was given.
 
     Args:
         ws (str):
@@ -135,8 +135,8 @@ def sync(
     """Say something in a conversation; the answer comes on its stream.
 
      The message is saved and will be answered, also when the client goes away. It may be sent while the
-    agent is still answering: it reads the message at its next step. An agent reads data as the person
-    and only in the catalogs it was given.
+    agent is still answering: it reads the message at its next step. An agent uses connections as the
+    person, and only the parts of them that it was given.
 
     Args:
         ws (str):
@@ -169,8 +169,8 @@ async def asyncio_detailed(
     """Say something in a conversation; the answer comes on its stream.
 
      The message is saved and will be answered, also when the client goes away. It may be sent while the
-    agent is still answering: it reads the message at its next step. An agent reads data as the person
-    and only in the catalogs it was given.
+    agent is still answering: it reads the message at its next step. An agent uses connections as the
+    person, and only the parts of them that it was given.
 
     Args:
         ws (str):
@@ -206,8 +206,8 @@ async def asyncio(
     """Say something in a conversation; the answer comes on its stream.
 
      The message is saved and will be answered, also when the client goes away. It may be sent while the
-    agent is still answering: it reads the message at its next step. An agent reads data as the person
-    and only in the catalogs it was given.
+    agent is still answering: it reads the message at its next step. An agent uses connections as the
+    person, and only the parts of them that it was given.
 
     Args:
         ws (str):

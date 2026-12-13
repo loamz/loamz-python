@@ -17,7 +17,8 @@ T = TypeVar("T", bound="SessionList")
 class SessionList:
     """
     Attributes:
-        items (list[SessionView]): The person's conversations in the workspace, the one touched last first.
+        items (list[SessionView]): The person's conversations, the one touched last first; or the always-on agents they
+            may reach, by name.
     """
 
     items: list[SessionView]

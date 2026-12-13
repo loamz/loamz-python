@@ -15,13 +15,11 @@ class Me:
     Attributes:
         may_create_workspaces (bool): Whether the caller may create workspaces here.
         name (str):
-        standalone (bool): Whether the server has its own workspaces (no Loamz Data).
         subject (str): Who the caller is: what a member is added by.
     """
 
     may_create_workspaces: bool
     name: str
-    standalone: bool
     subject: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -29,8 +27,6 @@ class Me:
         may_create_workspaces = self.may_create_workspaces
 
         name = self.name
-
-        standalone = self.standalone
 
         subject = self.subject
 
@@ -40,7 +36,6 @@ class Me:
             {
                 "may_create_workspaces": may_create_workspaces,
                 "name": name,
-                "standalone": standalone,
                 "subject": subject,
             }
         )
@@ -54,14 +49,11 @@ class Me:
 
         name = d.pop("name")
 
-        standalone = d.pop("standalone")
-
         subject = d.pop("subject")
 
         me = cls(
             may_create_workspaces=may_create_workspaces,
             name=name,
-            standalone=standalone,
             subject=subject,
         )
 

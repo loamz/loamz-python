@@ -4,8 +4,9 @@ from collections.abc import Mapping
 from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
-from attrs import field as _attrs_field
 
+from ..models.audience_view import AudienceView
+from ..models.session_kind_view import SessionKindView
 from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="NewSessionBody")
@@ -13,16 +14,21 @@ T = TypeVar("T", bound="NewSessionBody")
 
 @_attrs_define
 class NewSessionBody:
-    """What to start a conversation with. Both are optional.
+    """What to start a session with. For a conversation everything is optional; an always-on agent needs an agent and a
+    title.
 
-    Attributes:
-        agent_id (None | str | Unset): An agent of the workspace to talk to; left out, the plain assistant.
-        title (None | str | Unset): Left out, it is titled by what is first said in it.
+        Attributes:
+            agent_id (None | str | Unset): An agent of the workspace to talk to; left out, the plain assistant.
+            audience (AudienceView | None | Unset):
+            kind (None | SessionKindView | Unset):
+            title (None | str | Unset): A conversation left without one is titled by what is first said in it. An always-on
+                agent is called by it.
     """
 
     agent_id: None | str | Unset = UNSET
+    audience: AudienceView | None | Unset = UNSET
+    kind: None | SessionKindView | Unset = UNSET
     title: None | str | Unset = UNSET
-    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         agent_id: None | str | Unset
@@ -31,6 +37,22 @@ class NewSessionBody:
         else:
             agent_id = self.agent_id
 
+        audience: None | str | Unset
+        if isinstance(self.audience, Unset):
+            audience = UNSET
+        elif isinstance(self.audience, AudienceView):
+            audience = self.audience.value
+        else:
+            audience = self.audience
+
+        kind: None | str | Unset
+        if isinstance(self.kind, Unset):
+            kind = UNSET
+        elif isinstance(self.kind, SessionKindView):
+            kind = self.kind.value
+        else:
+            kind = self.kind
+
         title: None | str | Unset
         if isinstance(self.title, Unset):
             title = UNSET
@@ -38,10 +60,14 @@ class NewSessionBody:
             title = self.title
 
         field_dict: dict[str, Any] = {}
-        field_dict.update(self.additional_properties)
+
         field_dict.update({})
         if agent_id is not UNSET:
             field_dict["agent_id"] = agent_id
+        if audience is not UNSET:
+            field_dict["audience"] = audience
+        if kind is not UNSET:
+            field_dict["kind"] = kind
         if title is not UNSET:
             field_dict["title"] = title
 
@@ -60,6 +86,40 @@ class NewSessionBody:
 
         agent_id = _parse_agent_id(d.pop("agent_id", UNSET))
 
+        def _parse_audience(data: object) -> AudienceView | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                audience_type_0 = AudienceView(data)
+
+                return audience_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(AudienceView | None | Unset, data)
+
+        audience = _parse_audience(d.pop("audience", UNSET))
+
+        def _parse_kind(data: object) -> None | SessionKindView | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                kind_type_0 = SessionKindView(data)
+
+                return kind_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | SessionKindView | Unset, data)
+
+        kind = _parse_kind(d.pop("kind", UNSET))
+
         def _parse_title(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -71,24 +131,9 @@ class NewSessionBody:
 
         new_session_body = cls(
             agent_id=agent_id,
+            audience=audience,
+            kind=kind,
             title=title,
         )
 
-        new_session_body.additional_properties = d
         return new_session_body
-
-    @property
-    def additional_keys(self) -> list[str]:
-        return list(self.additional_properties.keys())
-
-    def __getitem__(self, key: str) -> Any:
-        return self.additional_properties[key]
-
-    def __setitem__(self, key: str, value: Any) -> None:
-        self.additional_properties[key] = value
-
-    def __delitem__(self, key: str) -> None:
-        del self.additional_properties[key]
-
-    def __contains__(self, key: str) -> bool:
-        return key in self.additional_properties

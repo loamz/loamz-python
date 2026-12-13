@@ -71,7 +71,8 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any | Problem]:
-    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
+    """Deletes a conversation or an always-on agent: what was said, its triggers, and the files it made.
+    The tokens it used stay counted.
 
     Args:
         ws (str):
@@ -103,7 +104,8 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> Any | Problem | None:
-    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
+    """Deletes a conversation or an always-on agent: what was said, its triggers, and the files it made.
+    The tokens it used stay counted.
 
     Args:
         ws (str):
@@ -130,7 +132,8 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any | Problem]:
-    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
+    """Deletes a conversation or an always-on agent: what was said, its triggers, and the files it made.
+    The tokens it used stay counted.
 
     Args:
         ws (str):
@@ -160,7 +163,8 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> Any | Problem | None:
-    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
+    """Deletes a conversation or an always-on agent: what was said, its triggers, and the files it made.
+    The tokens it used stay counted.
 
     Args:
         ws (str):

@@ -68,7 +68,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[FileList | Problem]:
-    """The files of a volume (a server without Loamz Data).
+    """The files of a volume that this server keeps.
 
     Args:
         ws (str):
@@ -100,7 +100,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> FileList | Problem | None:
-    """The files of a volume (a server without Loamz Data).
+    """The files of a volume that this server keeps.
 
     Args:
         ws (str):
@@ -127,7 +127,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[FileList | Problem]:
-    """The files of a volume (a server without Loamz Data).
+    """The files of a volume that this server keeps.
 
     Args:
         ws (str):
@@ -157,7 +157,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> FileList | Problem | None:
-    """The files of a volume (a server without Loamz Data).
+    """The files of a volume that this server keeps.
 
     Args:
         ws (str):
