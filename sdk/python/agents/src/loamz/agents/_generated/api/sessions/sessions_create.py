@@ -1,37 +1,51 @@
 from http import HTTPStatus
-from typing import Any, cast
+from typing import Any
 from urllib.parse import quote
 
 import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.new_session_body import NewSessionBody
 from ...models.problem import Problem
+from ...models.session_view import SessionView
 from ...types import Response
 
 
 def _get_kwargs(
     ws: str,
-    id: str,
+    *,
+    body: NewSessionBody,
 ) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
-        "method": "delete",
-        "url": "/api/v1/workspaces/{ws}/threads/{id}".format(
+        "method": "post",
+        "url": "/api/v1/workspaces/{ws}/sessions".format(
             ws=quote(str(ws), safe=""),
-            id=quote(str(id), safe=""),
         ),
     }
 
+    _kwargs["json"] = body.to_dict()
+
+    headers["Content-Type"] = "application/json"
+
+    _kwargs["headers"] = headers
     return _kwargs
 
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Any | Problem | None:
-    if response.status_code == 204:
-        response_204 = cast(Any, None)
-        return response_204
+) -> Problem | SessionView | None:
+    if response.status_code == 201:
+        response_201 = SessionView.from_dict(response.json())
+
+        return response_201
+
+    if response.status_code == 400:
+        response_400 = Problem.from_dict(response.json())
+
+        return response_400
 
     if response.status_code == 401:
         response_401 = Problem.from_dict(response.json())
@@ -43,11 +57,6 @@ def _parse_response(
 
         return response_404
 
-    if response.status_code == 409:
-        response_409 = Problem.from_dict(response.json())
-
-        return response_409
-
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -56,7 +65,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Any | Problem]:
+) -> Response[Problem | SessionView]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -67,27 +76,27 @@ def _build_response(
 
 def sync_detailed(
     ws: str,
-    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | Problem]:
-    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
+    body: NewSessionBody,
+) -> Response[Problem | SessionView]:
+    """Start a conversation, with the plain assistant or with an agent of the workspace.
 
     Args:
         ws (str):
-        id (str):
+        body (NewSessionBody): What to start a conversation with. Both are optional.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | Problem]
+        Response[Problem | SessionView]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
-        id=id,
+        body=body,
     )
 
     response = client.get_httpx_client().request(
@@ -99,54 +108,54 @@ def sync_detailed(
 
 def sync(
     ws: str,
-    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | Problem | None:
-    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
+    body: NewSessionBody,
+) -> Problem | SessionView | None:
+    """Start a conversation, with the plain assistant or with an agent of the workspace.
 
     Args:
         ws (str):
-        id (str):
+        body (NewSessionBody): What to start a conversation with. Both are optional.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | Problem
+        Problem | SessionView
     """
 
     return sync_detailed(
         ws=ws,
-        id=id,
         client=client,
+        body=body,
     ).parsed
 
 
 async def asyncio_detailed(
     ws: str,
-    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | Problem]:
-    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
+    body: NewSessionBody,
+) -> Response[Problem | SessionView]:
+    """Start a conversation, with the plain assistant or with an agent of the workspace.
 
     Args:
         ws (str):
-        id (str):
+        body (NewSessionBody): What to start a conversation with. Both are optional.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | Problem]
+        Response[Problem | SessionView]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
-        id=id,
+        body=body,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -156,28 +165,28 @@ async def asyncio_detailed(
 
 async def asyncio(
     ws: str,
-    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | Problem | None:
-    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
+    body: NewSessionBody,
+) -> Problem | SessionView | None:
+    """Start a conversation, with the plain assistant or with an agent of the workspace.
 
     Args:
         ws (str):
-        id (str):
+        body (NewSessionBody): What to start a conversation with. Both are optional.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | Problem
+        Problem | SessionView
     """
 
     return (
         await asyncio_detailed(
             ws=ws,
-            id=id,
             client=client,
+            body=body,
         )
     ).parsed

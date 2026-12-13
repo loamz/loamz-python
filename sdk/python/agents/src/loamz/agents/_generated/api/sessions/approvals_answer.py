@@ -1,28 +1,29 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.new_thread import NewThread
+from ...models.answer import Answer
 from ...models.problem import Problem
-from ...models.thread_view import ThreadView
 from ...types import Response
 
 
 def _get_kwargs(
     ws: str,
+    id: str,
     *,
-    body: NewThread,
+    body: Answer,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/v1/workspaces/{ws}/threads".format(
+        "url": "/api/v1/workspaces/{ws}/approvals/{id}".format(
             ws=quote(str(ws), safe=""),
+            id=quote(str(id), safe=""),
         ),
     }
 
@@ -36,11 +37,10 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Problem | ThreadView | None:
-    if response.status_code == 201:
-        response_201 = ThreadView.from_dict(response.json())
-
-        return response_201
+) -> Any | Problem | None:
+    if response.status_code == 204:
+        response_204 = cast(Any, None)
+        return response_204
 
     if response.status_code == 400:
         response_400 = Problem.from_dict(response.json())
@@ -57,6 +57,11 @@ def _parse_response(
 
         return response_404
 
+    if response.status_code == 409:
+        response_409 = Problem.from_dict(response.json())
+
+        return response_409
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -65,7 +70,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Problem | ThreadView]:
+) -> Response[Any | Problem]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -76,26 +81,32 @@ def _build_response(
 
 def sync_detailed(
     ws: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewThread,
-) -> Response[Problem | ThreadView]:
-    """Start a conversation, with the plain assistant or with an agent of the workspace.
+    body: Answer,
+) -> Response[Any | Problem]:
+    """Answer what an agent asks before it goes on.
+
+     Approving runs exactly the call that was asked about, once. The agent goes on, and its answer comes
+    on the conversation's stream.
 
     Args:
         ws (str):
-        body (NewThread): What to make a thread with. Both are optional.
+        id (str):
+        body (Answer):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Problem | ThreadView]
+        Response[Any | Problem]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
+        id=id,
         body=body,
     )
 
@@ -108,26 +119,32 @@ def sync_detailed(
 
 def sync(
     ws: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewThread,
-) -> Problem | ThreadView | None:
-    """Start a conversation, with the plain assistant or with an agent of the workspace.
+    body: Answer,
+) -> Any | Problem | None:
+    """Answer what an agent asks before it goes on.
+
+     Approving runs exactly the call that was asked about, once. The agent goes on, and its answer comes
+    on the conversation's stream.
 
     Args:
         ws (str):
-        body (NewThread): What to make a thread with. Both are optional.
+        id (str):
+        body (Answer):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Problem | ThreadView
+        Any | Problem
     """
 
     return sync_detailed(
         ws=ws,
+        id=id,
         client=client,
         body=body,
     ).parsed
@@ -135,26 +152,32 @@ def sync(
 
 async def asyncio_detailed(
     ws: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewThread,
-) -> Response[Problem | ThreadView]:
-    """Start a conversation, with the plain assistant or with an agent of the workspace.
+    body: Answer,
+) -> Response[Any | Problem]:
+    """Answer what an agent asks before it goes on.
+
+     Approving runs exactly the call that was asked about, once. The agent goes on, and its answer comes
+    on the conversation's stream.
 
     Args:
         ws (str):
-        body (NewThread): What to make a thread with. Both are optional.
+        id (str):
+        body (Answer):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Problem | ThreadView]
+        Response[Any | Problem]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
+        id=id,
         body=body,
     )
 
@@ -165,27 +188,33 @@ async def asyncio_detailed(
 
 async def asyncio(
     ws: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewThread,
-) -> Problem | ThreadView | None:
-    """Start a conversation, with the plain assistant or with an agent of the workspace.
+    body: Answer,
+) -> Any | Problem | None:
+    """Answer what an agent asks before it goes on.
+
+     Approving runs exactly the call that was asked about, once. The agent goes on, and its answer comes
+    on the conversation's stream.
 
     Args:
         ws (str):
-        body (NewThread): What to make a thread with. Both are optional.
+        id (str):
+        body (Answer):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Problem | ThreadView
+        Any | Problem
     """
 
     return (
         await asyncio_detailed(
             ws=ws,
+            id=id,
             client=client,
             body=body,
         )

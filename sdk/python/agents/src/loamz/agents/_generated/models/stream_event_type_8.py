@@ -1,39 +1,39 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Self, TypeVar
+from typing import Any, Self, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-if TYPE_CHECKING:
-    from ..models.thread_view import ThreadView
+from ..models.stream_event_type_8_type import StreamEventType8Type
 
-
-T = TypeVar("T", bound="ThreadList")
+T = TypeVar("T", bound="StreamEventType8")
 
 
 @_attrs_define
-class ThreadList:
+class StreamEventType8:
     """
     Attributes:
-        items (list[ThreadView]): The person's threads in the workspace, the one touched last first.
+        reason (str):
+        type_ (StreamEventType8Type):
     """
 
-    items: list[ThreadView]
+    reason: str
+    type_: StreamEventType8Type
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        items = []
-        for items_item_data in self.items:
-            items_item = items_item_data.to_dict()
-            items.append(items_item)
+        reason = self.reason
+
+        type_ = self.type_.value
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "items": items,
+                "reason": reason,
+                "type": type_,
             }
         )
 
@@ -41,22 +41,18 @@ class ThreadList:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.thread_view import ThreadView
-
         d = dict(src_dict)
-        items = []
-        _items = d.pop("items")
-        for items_item_data in _items:
-            items_item = ThreadView.from_dict(items_item_data)
+        reason = d.pop("reason")
 
-            items.append(items_item)
+        type_ = StreamEventType8Type(d.pop("type"))
 
-        thread_list = cls(
-            items=items,
+        stream_event_type_8 = cls(
+            reason=reason,
+            type_=type_,
         )
 
-        thread_list.additional_properties = d
-        return thread_list
+        stream_event_type_8.additional_properties = d
+        return stream_event_type_8
 
     @property
     def additional_keys(self) -> list[str]:

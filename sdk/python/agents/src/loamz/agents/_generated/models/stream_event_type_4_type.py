@@ -2,7 +2,7 @@ from enum import StrEnum
 
 
 class StreamEventType4Type(StrEnum):
-    RUN_COMPLETED = "run.completed"
+    TOOL_STARTED = "tool.started"
 
     def __str__(self) -> str:
         return str(self.value)

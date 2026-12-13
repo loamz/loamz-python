@@ -1,9 +1,12 @@
 """Contains all the data models used in inputs/outputs"""
 
+from .accepted import Accepted
 from .agent_definition import AgentDefinition
 from .agent_detail import AgentDetail
 from .agent_list import AgentList
 from .agent_view import AgentView
+from .answer import Answer
+from .ask_view import AskView
 from .budget_view import BudgetView
 from .catalog import Catalog
 from .catalog_list import CatalogList
@@ -49,10 +52,10 @@ from .new_identity import NewIdentity
 from .new_install import NewInstall
 from .new_install_permissions import NewInstallPermissions
 from .new_mcp_connection import NewMcpConnection
-from .new_message import NewMessage
+from .new_message_body import NewMessageBody
 from .new_session import NewSession
+from .new_session_body import NewSessionBody
 from .new_space import NewSpace
-from .new_thread import NewThread
 from .new_version import NewVersion
 from .new_workflow import NewWorkflow
 from .passage_view import PassageView
@@ -71,6 +74,10 @@ from .run_view import RunView
 from .saved_agent_version import SavedAgentVersion
 from .saved_skill_version import SavedSkillVersion
 from .saved_workflow_version import SavedWorkflowVersion
+from .session_detail import SessionDetail
+from .session_list import SessionList
+from .session_state import SessionState
+from .session_view import SessionView
 from .skill_detail import SkillDetail
 from .skill_list import SkillList
 from .skill_markdown import SkillMarkdown
@@ -97,9 +104,14 @@ from .stream_event_type_4 import StreamEventType4
 from .stream_event_type_4_type import StreamEventType4Type
 from .stream_event_type_5 import StreamEventType5
 from .stream_event_type_5_type import StreamEventType5Type
-from .thread_detail import ThreadDetail
-from .thread_list import ThreadList
-from .thread_view import ThreadView
+from .stream_event_type_6 import StreamEventType6
+from .stream_event_type_6_type import StreamEventType6Type
+from .stream_event_type_7 import StreamEventType7
+from .stream_event_type_7_type import StreamEventType7Type
+from .stream_event_type_8 import StreamEventType8
+from .stream_event_type_8_type import StreamEventType8Type
+from .stream_event_type_9 import StreamEventType9
+from .stream_event_type_9_type import StreamEventType9Type
 from .tool_call_view import ToolCallView
 from .tool_list import ToolList
 from .tool_view import ToolView
@@ -118,10 +130,13 @@ from .workflow_list import WorkflowList
 from .workflow_view import WorkflowView
 
 __all__ = (
+    "Accepted",
     "AgentDefinition",
     "AgentDetail",
     "AgentList",
     "AgentView",
+    "Answer",
+    "AskView",
     "BudgetView",
     "Catalog",
     "CatalogList",
@@ -167,10 +182,10 @@ __all__ = (
     "NewInstall",
     "NewInstallPermissions",
     "NewMcpConnection",
-    "NewMessage",
+    "NewMessageBody",
     "NewSession",
+    "NewSessionBody",
     "NewSpace",
-    "NewThread",
     "NewVersion",
     "NewWorkflow",
     "PassageView",
@@ -189,6 +204,10 @@ __all__ = (
     "SavedAgentVersion",
     "SavedSkillVersion",
     "SavedWorkflowVersion",
+    "SessionDetail",
+    "SessionList",
+    "SessionState",
+    "SessionView",
     "SkillDetail",
     "SkillList",
     "SkillMarkdown",
@@ -215,9 +234,14 @@ __all__ = (
     "StreamEventType4Type",
     "StreamEventType5",
     "StreamEventType5Type",
-    "ThreadDetail",
-    "ThreadList",
-    "ThreadView",
+    "StreamEventType6",
+    "StreamEventType6Type",
+    "StreamEventType7",
+    "StreamEventType7Type",
+    "StreamEventType8",
+    "StreamEventType8Type",
+    "StreamEventType9",
+    "StreamEventType9Type",
     "ToolCallView",
     "ToolList",
     "ToolView",

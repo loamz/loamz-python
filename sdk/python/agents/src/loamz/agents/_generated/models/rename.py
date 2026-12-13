@@ -11,7 +11,7 @@ T = TypeVar("T", bound="Rename")
 
 @_attrs_define
 class Rename:
-    """What to rename a thread to.
+    """What to rename a conversation to.
 
     Attributes:
         title (str): The new title: not empty, at most 200 characters.

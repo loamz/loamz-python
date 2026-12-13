@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -13,22 +13,35 @@ T = TypeVar("T", bound="StreamEventType0")
 
 @_attrs_define
 class StreamEventType0:
-    """
+    """The agent has read a message: it is now part of the conversation, behind everything that was said before.
+
     Attributes:
-        model (str):
-        run_id (str):
+        cause (str): `message`, `schedule`, `timer` or `event`.
+        created_ms (int):
+        files (list[str]):
+        id (str):
+        text (str):
         type_ (StreamEventType0Type):
     """
 
-    model: str
-    run_id: str
+    cause: str
+    created_ms: int
+    files: list[str]
+    id: str
+    text: str
     type_: StreamEventType0Type
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        model = self.model
+        cause = self.cause
 
-        run_id = self.run_id
+        created_ms = self.created_ms
+
+        files = self.files
+
+        id = self.id
+
+        text = self.text
 
         type_ = self.type_.value
 
@@ -36,8 +49,11 @@ class StreamEventType0:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "model": model,
-                "run_id": run_id,
+                "cause": cause,
+                "created_ms": created_ms,
+                "files": files,
+                "id": id,
+                "text": text,
                 "type": type_,
             }
         )
@@ -47,15 +63,24 @@ class StreamEventType0:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        model = d.pop("model")
+        cause = d.pop("cause")
 
-        run_id = d.pop("run_id")
+        created_ms = d.pop("created_ms")
+
+        files = cast(list[str], d.pop("files"))
+
+        id = d.pop("id")
+
+        text = d.pop("text")
 
         type_ = StreamEventType0Type(d.pop("type"))
 
         stream_event_type_0 = cls(
-            model=model,
-            run_id=run_id,
+            cause=cause,
+            created_ms=created_ms,
+            files=files,
+            id=id,
+            text=text,
             type_=type_,
         )
 

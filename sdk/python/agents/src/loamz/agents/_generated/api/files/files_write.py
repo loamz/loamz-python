@@ -93,7 +93,9 @@ def sync_detailed(
         ws (str):
         volume (str):
         path (str):
-        body (File):
+        body (File): Raw bytes in a request or answer (a file, a recording, speech): described as
+            a binary string, so generated clients send and
+            receive bytes, not a list of numbers. Only the `OpenAPI` document uses it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -131,7 +133,9 @@ def sync(
         ws (str):
         volume (str):
         path (str):
-        body (File):
+        body (File): Raw bytes in a request or answer (a file, a recording, speech): described as
+            a binary string, so generated clients send and
+            receive bytes, not a list of numbers. Only the `OpenAPI` document uses it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -164,7 +168,9 @@ async def asyncio_detailed(
         ws (str):
         volume (str):
         path (str):
-        body (File):
+        body (File): Raw bytes in a request or answer (a file, a recording, speech): described as
+            a binary string, so generated clients send and
+            receive bytes, not a list of numbers. Only the `OpenAPI` document uses it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -200,7 +206,9 @@ async def asyncio(
         ws (str):
         volume (str):
         path (str):
-        body (File):
+        body (File): Raw bytes in a request or answer (a file, a recording, speech): described as
+            a binary string, so generated clients send and
+            receive bytes, not a list of numbers. Only the `OpenAPI` document uses it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

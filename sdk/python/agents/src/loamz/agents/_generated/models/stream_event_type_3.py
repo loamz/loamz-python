@@ -13,41 +13,23 @@ T = TypeVar("T", bound="StreamEventType3")
 
 @_attrs_define
 class StreamEventType3:
-    """
-    Attributes:
-        id (str):
-        name (str):
-        ok (bool):
-        output (str):
-        type_ (StreamEventType3Type):
+    """Another server goes on with the answer, from what was saved: forget what came since `run.started` and read the
+    conversation again.
+
+        Attributes:
+            type_ (StreamEventType3Type):
     """
 
-    id: str
-    name: str
-    ok: bool
-    output: str
     type_: StreamEventType3Type
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        id = self.id
-
-        name = self.name
-
-        ok = self.ok
-
-        output = self.output
-
         type_ = self.type_.value
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "id": id,
-                "name": name,
-                "ok": ok,
-                "output": output,
                 "type": type_,
             }
         )
@@ -57,21 +39,9 @@ class StreamEventType3:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id")
-
-        name = d.pop("name")
-
-        ok = d.pop("ok")
-
-        output = d.pop("output")
-
         type_ = StreamEventType3Type(d.pop("type"))
 
         stream_event_type_3 = cls(
-            id=id,
-            name=name,
-            ok=ok,
-            output=output,
             type_=type_,
         )
 

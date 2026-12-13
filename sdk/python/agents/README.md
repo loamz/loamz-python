@@ -5,6 +5,7 @@ are the sign-in, retries, paging, the streaming conversation and `Agent`.
 
 ```python
 from loamz.agents import Agent, AgentsClient
+from loamz.agents.models import NewSessionBody
 
 client = AgentsClient.from_env()  # LOAMZ_URL, LOAMZ_TOKEN or LOAMZ_TOKEN_FILE, LOAMZ_WORKSPACE
 agent = Agent.create(
@@ -12,10 +13,13 @@ agent = Agent.create(
 )
 print(agent.ask("How many trips in June?"))
 
+session = client.api.sessions_create(client.workspace, body=NewSessionBody(agent_id=agent.id)).id
 for event in client.chat(
-    thread_id, "And in July?"
-):  # streams; client.resume(...) picks a run up again
+    session, "And in July?"
+):  # as it happens; a dropped connection is taken up again
     print(event.text, end="")
+for event in client.live(session):  # everything that happens in it, whoever made the agent work
+    print(event.name)
 
 client.api.agents_list(
     client.workspace

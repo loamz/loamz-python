@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="PassageView")
 
@@ -16,11 +18,13 @@ class PassageView:
         score (float):
         source (str):
         text (str):
+        page (int | None | Unset): The page of the original it starts on, from 1, when the original has pages.
     """
 
     score: float
     source: str
     text: str
+    page: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -29,6 +33,12 @@ class PassageView:
         source = self.source
 
         text = self.text
+
+        page: int | None | Unset
+        if isinstance(self.page, Unset):
+            page = UNSET
+        else:
+            page = self.page
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -39,6 +49,8 @@ class PassageView:
                 "text": text,
             }
         )
+        if page is not UNSET:
+            field_dict["page"] = page
 
         return field_dict
 
@@ -51,10 +63,20 @@ class PassageView:
 
         text = d.pop("text")
 
+        def _parse_page(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        page = _parse_page(d.pop("page", UNSET))
+
         passage_view = cls(
             score=score,
             source=source,
             text=text,
+            page=page,
         )
 
         passage_view.additional_properties = d

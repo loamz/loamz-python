@@ -7,31 +7,22 @@ import httpx2
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.problem import Problem
-from ...models.rename import Rename
 from ...types import Response
 
 
 def _get_kwargs(
     ws: str,
     id: str,
-    *,
-    body: Rename,
 ) -> dict[str, Any]:
-    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
-        "method": "patch",
-        "url": "/api/v1/workspaces/{ws}/threads/{id}".format(
+        "method": "delete",
+        "url": "/api/v1/workspaces/{ws}/sessions/{id}".format(
             ws=quote(str(ws), safe=""),
             id=quote(str(id), safe=""),
         ),
     }
 
-    _kwargs["json"] = body.to_dict()
-
-    headers["Content-Type"] = "application/json"
-
-    _kwargs["headers"] = headers
     return _kwargs
 
 
@@ -42,11 +33,6 @@ def _parse_response(
         response_204 = cast(Any, None)
         return response_204
 
-    if response.status_code == 400:
-        response_400 = Problem.from_dict(response.json())
-
-        return response_400
-
     if response.status_code == 401:
         response_401 = Problem.from_dict(response.json())
 
@@ -56,6 +42,11 @@ def _parse_response(
         response_404 = Problem.from_dict(response.json())
 
         return response_404
+
+    if response.status_code == 409:
+        response_409 = Problem.from_dict(response.json())
+
+        return response_409
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -79,14 +70,12 @@ def sync_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Rename,
 ) -> Response[Any | Problem]:
-    """Renames a conversation.
+    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
 
     Args:
         ws (str):
         id (str):
-        body (Rename): What to rename a thread to.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -99,7 +88,6 @@ def sync_detailed(
     kwargs = _get_kwargs(
         ws=ws,
         id=id,
-        body=body,
     )
 
     response = client.get_httpx_client().request(
@@ -114,14 +102,12 @@ def sync(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Rename,
 ) -> Any | Problem | None:
-    """Renames a conversation.
+    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
 
     Args:
         ws (str):
         id (str):
-        body (Rename): What to rename a thread to.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -135,7 +121,6 @@ def sync(
         ws=ws,
         id=id,
         client=client,
-        body=body,
     ).parsed
 
 
@@ -144,14 +129,12 @@ async def asyncio_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Rename,
 ) -> Response[Any | Problem]:
-    """Renames a conversation.
+    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
 
     Args:
         ws (str):
         id (str):
-        body (Rename): What to rename a thread to.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -164,7 +147,6 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         ws=ws,
         id=id,
-        body=body,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -177,14 +159,12 @@ async def asyncio(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Rename,
 ) -> Any | Problem | None:
-    """Renames a conversation.
+    """Deletes a conversation: what was said, and the files it made. The tokens it used stay counted.
 
     Args:
         ws (str):
         id (str):
-        body (Rename): What to rename a thread to.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -199,6 +179,5 @@ async def asyncio(
             ws=ws,
             id=id,
             client=client,
-            body=body,
         )
     ).parsed

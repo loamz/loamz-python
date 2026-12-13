@@ -6,7 +6,6 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.new_message import NewMessage
 from ...models.problem import Problem
 from ...models.stream_event_type_0 import StreamEventType0
 from ...models.stream_event_type_1 import StreamEventType1
@@ -14,30 +13,35 @@ from ...models.stream_event_type_2 import StreamEventType2
 from ...models.stream_event_type_3 import StreamEventType3
 from ...models.stream_event_type_4 import StreamEventType4
 from ...models.stream_event_type_5 import StreamEventType5
-from ...types import Response
+from ...models.stream_event_type_6 import StreamEventType6
+from ...models.stream_event_type_7 import StreamEventType7
+from ...models.stream_event_type_8 import StreamEventType8
+from ...models.stream_event_type_9 import StreamEventType9
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     ws: str,
     id: str,
     *,
-    body: NewMessage,
+    after: int | Unset = UNSET,
 ) -> dict[str, Any]:
-    headers: dict[str, Any] = {}
+
+    params: dict[str, Any] = {}
+
+    params["after"] = after
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
-        "method": "post",
-        "url": "/api/v1/workspaces/{ws}/threads/{id}/messages".format(
+        "method": "get",
+        "url": "/api/v1/workspaces/{ws}/sessions/{id}/live".format(
             ws=quote(str(ws), safe=""),
             id=quote(str(id), safe=""),
         ),
+        "params": params,
     }
 
-    _kwargs["json"] = body.to_dict()
-
-    headers["Content-Type"] = "application/json"
-
-    _kwargs["headers"] = headers
     return _kwargs
 
 
@@ -51,6 +55,10 @@ def _parse_response(
     | StreamEventType3
     | StreamEventType4
     | StreamEventType5
+    | StreamEventType6
+    | StreamEventType7
+    | StreamEventType8
+    | StreamEventType9
     | None
 ):
     if response.status_code == 200:
@@ -64,6 +72,10 @@ def _parse_response(
             | StreamEventType3
             | StreamEventType4
             | StreamEventType5
+            | StreamEventType6
+            | StreamEventType7
+            | StreamEventType8
+            | StreamEventType9
         ):
             try:
                 if not isinstance(data, dict):
@@ -105,20 +117,47 @@ def _parse_response(
                 return componentsschemas_stream_event_type_4
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_stream_event_type_5 = StreamEventType5.from_dict(data)
+
+                return componentsschemas_stream_event_type_5
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_stream_event_type_6 = StreamEventType6.from_dict(data)
+
+                return componentsschemas_stream_event_type_6
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_stream_event_type_7 = StreamEventType7.from_dict(data)
+
+                return componentsschemas_stream_event_type_7
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_stream_event_type_8 = StreamEventType8.from_dict(data)
+
+                return componentsschemas_stream_event_type_8
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
             if not isinstance(data, dict):
                 raise TypeError()
-            componentsschemas_stream_event_type_5 = StreamEventType5.from_dict(data)
+            componentsschemas_stream_event_type_9 = StreamEventType9.from_dict(data)
 
-            return componentsschemas_stream_event_type_5
+            return componentsschemas_stream_event_type_9
 
         response_200 = _parse_response_200(response.text)
 
         return response_200
-
-    if response.status_code == 400:
-        response_400 = Problem.from_dict(response.json())
-
-        return response_400
 
     if response.status_code == 401:
         response_401 = Problem.from_dict(response.json())
@@ -129,16 +168,6 @@ def _parse_response(
         response_404 = Problem.from_dict(response.json())
 
         return response_404
-
-    if response.status_code == 409:
-        response_409 = Problem.from_dict(response.json())
-
-        return response_409
-
-    if response.status_code == 429:
-        response_429 = Problem.from_dict(response.json())
-
-        return response_429
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -156,6 +185,10 @@ def _build_response(
     | StreamEventType3
     | StreamEventType4
     | StreamEventType5
+    | StreamEventType6
+    | StreamEventType7
+    | StreamEventType8
+    | StreamEventType9
 ]:
     return Response(
         status_code=HTTPStatus(response.status_code),
@@ -170,7 +203,7 @@ def sync_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewMessage,
+    after: int | Unset = UNSET,
 ) -> Response[
     Problem
     | StreamEventType0
@@ -179,31 +212,35 @@ def sync_detailed(
     | StreamEventType3
     | StreamEventType4
     | StreamEventType5
+    | StreamEventType6
+    | StreamEventType7
+    | StreamEventType8
+    | StreamEventType9
 ]:
-    """Say something in a conversation; the answer streams back.
+    """What happens in a conversation, as it happens.
 
-     The answer is a server-sent event stream of `run.started`, `message.delta`, `tool.started` and
-    `tool.finished`, and then `run.completed` or `run.failed` (see StreamEvent). The answer and what the
-    tools returned are kept in the thread even if the client disconnects. A thread answers one message
-    at a time. An agent reads data as the person and only in the catalogs it was given.
+     Server-sent events (see StreamEvent) for as long as the client listens: open it once with the
+    conversation, and the answers to every message come on it. Each event has an `id`; a client that was
+    cut off goes on with `after` or the `Last-Event-ID` header. It ends when the sign-in it was opened
+    with ends: open it again with a new one.
 
     Args:
         ws (str):
         id (str):
-        body (NewMessage): What the person says.
+        after (int | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Problem | StreamEventType0 | StreamEventType1 | StreamEventType2 | StreamEventType3 | StreamEventType4 | StreamEventType5]
+        Response[Problem | StreamEventType0 | StreamEventType1 | StreamEventType2 | StreamEventType3 | StreamEventType4 | StreamEventType5 | StreamEventType6 | StreamEventType7 | StreamEventType8 | StreamEventType9]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
         id=id,
-        body=body,
+        after=after,
     )
 
     response = client.get_httpx_client().request(
@@ -218,7 +255,7 @@ def sync(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewMessage,
+    after: int | Unset = UNSET,
 ) -> (
     Problem
     | StreamEventType0
@@ -227,33 +264,37 @@ def sync(
     | StreamEventType3
     | StreamEventType4
     | StreamEventType5
+    | StreamEventType6
+    | StreamEventType7
+    | StreamEventType8
+    | StreamEventType9
     | None
 ):
-    """Say something in a conversation; the answer streams back.
+    """What happens in a conversation, as it happens.
 
-     The answer is a server-sent event stream of `run.started`, `message.delta`, `tool.started` and
-    `tool.finished`, and then `run.completed` or `run.failed` (see StreamEvent). The answer and what the
-    tools returned are kept in the thread even if the client disconnects. A thread answers one message
-    at a time. An agent reads data as the person and only in the catalogs it was given.
+     Server-sent events (see StreamEvent) for as long as the client listens: open it once with the
+    conversation, and the answers to every message come on it. Each event has an `id`; a client that was
+    cut off goes on with `after` or the `Last-Event-ID` header. It ends when the sign-in it was opened
+    with ends: open it again with a new one.
 
     Args:
         ws (str):
         id (str):
-        body (NewMessage): What the person says.
+        after (int | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Problem | StreamEventType0 | StreamEventType1 | StreamEventType2 | StreamEventType3 | StreamEventType4 | StreamEventType5
+        Problem | StreamEventType0 | StreamEventType1 | StreamEventType2 | StreamEventType3 | StreamEventType4 | StreamEventType5 | StreamEventType6 | StreamEventType7 | StreamEventType8 | StreamEventType9
     """
 
     return sync_detailed(
         ws=ws,
         id=id,
         client=client,
-        body=body,
+        after=after,
     ).parsed
 
 
@@ -262,7 +303,7 @@ async def asyncio_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewMessage,
+    after: int | Unset = UNSET,
 ) -> Response[
     Problem
     | StreamEventType0
@@ -271,31 +312,35 @@ async def asyncio_detailed(
     | StreamEventType3
     | StreamEventType4
     | StreamEventType5
+    | StreamEventType6
+    | StreamEventType7
+    | StreamEventType8
+    | StreamEventType9
 ]:
-    """Say something in a conversation; the answer streams back.
+    """What happens in a conversation, as it happens.
 
-     The answer is a server-sent event stream of `run.started`, `message.delta`, `tool.started` and
-    `tool.finished`, and then `run.completed` or `run.failed` (see StreamEvent). The answer and what the
-    tools returned are kept in the thread even if the client disconnects. A thread answers one message
-    at a time. An agent reads data as the person and only in the catalogs it was given.
+     Server-sent events (see StreamEvent) for as long as the client listens: open it once with the
+    conversation, and the answers to every message come on it. Each event has an `id`; a client that was
+    cut off goes on with `after` or the `Last-Event-ID` header. It ends when the sign-in it was opened
+    with ends: open it again with a new one.
 
     Args:
         ws (str):
         id (str):
-        body (NewMessage): What the person says.
+        after (int | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Problem | StreamEventType0 | StreamEventType1 | StreamEventType2 | StreamEventType3 | StreamEventType4 | StreamEventType5]
+        Response[Problem | StreamEventType0 | StreamEventType1 | StreamEventType2 | StreamEventType3 | StreamEventType4 | StreamEventType5 | StreamEventType6 | StreamEventType7 | StreamEventType8 | StreamEventType9]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
         id=id,
-        body=body,
+        after=after,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -308,7 +353,7 @@ async def asyncio(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: NewMessage,
+    after: int | Unset = UNSET,
 ) -> (
     Problem
     | StreamEventType0
@@ -317,26 +362,30 @@ async def asyncio(
     | StreamEventType3
     | StreamEventType4
     | StreamEventType5
+    | StreamEventType6
+    | StreamEventType7
+    | StreamEventType8
+    | StreamEventType9
     | None
 ):
-    """Say something in a conversation; the answer streams back.
+    """What happens in a conversation, as it happens.
 
-     The answer is a server-sent event stream of `run.started`, `message.delta`, `tool.started` and
-    `tool.finished`, and then `run.completed` or `run.failed` (see StreamEvent). The answer and what the
-    tools returned are kept in the thread even if the client disconnects. A thread answers one message
-    at a time. An agent reads data as the person and only in the catalogs it was given.
+     Server-sent events (see StreamEvent) for as long as the client listens: open it once with the
+    conversation, and the answers to every message come on it. Each event has an `id`; a client that was
+    cut off goes on with `after` or the `Last-Event-ID` header. It ends when the sign-in it was opened
+    with ends: open it again with a new one.
 
     Args:
         ws (str):
         id (str):
-        body (NewMessage): What the person says.
+        after (int | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Problem | StreamEventType0 | StreamEventType1 | StreamEventType2 | StreamEventType3 | StreamEventType4 | StreamEventType5
+        Problem | StreamEventType0 | StreamEventType1 | StreamEventType2 | StreamEventType3 | StreamEventType4 | StreamEventType5 | StreamEventType6 | StreamEventType7 | StreamEventType8 | StreamEventType9
     """
 
     return (
@@ -344,6 +393,6 @@ async def asyncio(
             ws=ws,
             id=id,
             client=client,
-            body=body,
+            after=after,
         )
     ).parsed

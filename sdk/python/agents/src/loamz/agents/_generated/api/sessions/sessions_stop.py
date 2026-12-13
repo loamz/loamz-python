@@ -17,7 +17,7 @@ def _get_kwargs(
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/v1/workspaces/{ws}/threads/{id}/stop".format(
+        "url": "/api/v1/workspaces/{ws}/sessions/{id}/stop".format(
             ws=quote(str(ws), safe=""),
             id=quote(str(id), safe=""),
         ),
@@ -73,6 +73,9 @@ def sync_detailed(
 ) -> Response[Any | Problem]:
     """Stop the answer that is being written.
 
+     What was said so far is kept. A message that the agent has not read yet stays, and is answered next
+    or together with the next one.
+
     Args:
         ws (str):
         id (str):
@@ -105,6 +108,9 @@ def sync(
 ) -> Any | Problem | None:
     """Stop the answer that is being written.
 
+     What was said so far is kept. A message that the agent has not read yet stays, and is answered next
+    or together with the next one.
+
     Args:
         ws (str):
         id (str):
@@ -131,6 +137,9 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
 ) -> Response[Any | Problem]:
     """Stop the answer that is being written.
+
+     What was said so far is kept. A message that the agent has not read yet stays, and is answered next
+    or together with the next one.
 
     Args:
         ws (str):
@@ -161,6 +170,9 @@ async def asyncio(
     client: AuthenticatedClient | Client,
 ) -> Any | Problem | None:
     """Stop the answer that is being written.
+
+     What was said so far is kept. A message that the agent has not read yet stays, and is answered next
+    or together with the next one.
 
     Args:
         ws (str):
