@@ -1,43 +1,67 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+from ..models.session_kind_view import SessionKindView
+from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.always_on_view import AlwaysOnView
+
 
 T = TypeVar("T", bound="SessionView")
 
 
 @_attrs_define
 class SessionView:
-    """A conversation with an agent.
+    """A conversation with an agent, or an always-on agent.
 
     Attributes:
         agent_id (str): The agent it talks to; empty for the plain assistant.
         created_ms (int):
         id (str):
-        title (str): What was first said in it, until it is renamed.
+        kind (SessionKindView): Whose a session is.
+        title (str): A conversation is called by what was first said in it, until it is renamed; an always-on agent by
+            its name.
         updated_ms (int):
+        always_on (AlwaysOnView | None | Unset):
     """
 
     agent_id: str
     created_ms: int
     id: str
+    kind: SessionKindView
     title: str
     updated_ms: int
+    always_on: AlwaysOnView | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.always_on_view import AlwaysOnView
+
         agent_id = self.agent_id
 
         created_ms = self.created_ms
 
         id = self.id
 
+        kind = self.kind.value
+
         title = self.title
 
         updated_ms = self.updated_ms
+
+        always_on: dict[str, Any] | None | Unset
+        if isinstance(self.always_on, Unset):
+            always_on = UNSET
+        elif isinstance(self.always_on, AlwaysOnView):
+            always_on = self.always_on.to_dict()
+        else:
+            always_on = self.always_on
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -46,15 +70,20 @@ class SessionView:
                 "agent_id": agent_id,
                 "created_ms": created_ms,
                 "id": id,
+                "kind": kind,
                 "title": title,
                 "updated_ms": updated_ms,
             }
         )
+        if always_on is not UNSET:
+            field_dict["always_on"] = always_on
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.always_on_view import AlwaysOnView
+
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
@@ -62,16 +91,37 @@ class SessionView:
 
         id = d.pop("id")
 
+        kind = SessionKindView(d.pop("kind"))
+
         title = d.pop("title")
 
         updated_ms = d.pop("updated_ms")
+
+        def _parse_always_on(data: object) -> AlwaysOnView | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                always_on_type_0 = AlwaysOnView.from_dict(data)
+
+                return always_on_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(AlwaysOnView | None | Unset, data)
+
+        always_on = _parse_always_on(d.pop("always_on", UNSET))
 
         session_view = cls(
             agent_id=agent_id,
             created_ms=created_ms,
             id=id,
+            kind=kind,
             title=title,
             updated_ms=updated_ms,
+            always_on=always_on,
         )
 
         session_view.additional_properties = d

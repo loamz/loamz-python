@@ -65,7 +65,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Problem | SpaceView]:
-    """One workspace and the caller's role in it (a server without Loamz Data).
+    """One workspace and the caller's role in it.
 
     Args:
         ws (str):
@@ -94,7 +94,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> Problem | SpaceView | None:
-    """One workspace and the caller's role in it (a server without Loamz Data).
+    """One workspace and the caller's role in it.
 
     Args:
         ws (str):
@@ -118,7 +118,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Problem | SpaceView]:
-    """One workspace and the caller's role in it (a server without Loamz Data).
+    """One workspace and the caller's role in it.
 
     Args:
         ws (str):
@@ -145,7 +145,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> Problem | SpaceView | None:
-    """One workspace and the caller's role in it (a server without Loamz Data).
+    """One workspace and the caller's role in it.
 
     Args:
         ws (str):

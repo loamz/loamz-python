@@ -164,7 +164,14 @@ class Server:
         self.log.append(
             (request.method, path + (f"?{q}" if (q := request.url.query.decode()) else ""))
         )
-        about = {"id": "s1", "title": "", "agent_id": "a1", "created_ms": 1, "updated_ms": 1}
+        about = {
+            "id": "s1",
+            "kind": "chat",
+            "title": "",
+            "agent_id": "a1",
+            "created_ms": 1,
+            "updated_ms": 1,
+        }
         if path.endswith("/messages"):
             assert json.loads(request.content) == {"text": "hi"}
             return httpx.Response(202, json={"id": "m1", "live": 10})
@@ -271,6 +278,7 @@ def test_an_agent_is_made_published_and_asked_in_a_new_conversation():
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/agents"):
+            assert json.loads(request.content)["connections"] == {"loamz-data": ["sales"]}
             return httpx.Response(
                 201,
                 json={
@@ -290,7 +298,14 @@ def test_an_agent_is_made_published_and_asked_in_a_new_conversation():
         return server(request)
 
     with client(handler) as c:
-        agent = Agent.create(c, "analyst", instructions="You analyse.", publish=True, workspace=WS)
+        agent = Agent.create(
+            c,
+            "analyst",
+            instructions="You analyse.",
+            connections={"loamz-data": ["sales"]},
+            publish=True,
+            workspace=WS,
+        )
         assert agent.ask("hi") == "Hello"
     assert server.log[0] == ("POST", "sessions")
 

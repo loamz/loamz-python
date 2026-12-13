@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+if TYPE_CHECKING:
+    from ..models.version_view_connections import VersionViewConnections
+
 
 T = TypeVar("T", bound="VersionView")
 
@@ -14,7 +18,8 @@ class VersionView:
     """One saved definition of an agent.
 
     Attributes:
-        catalogs (list[str]): The catalogs of Loamz Data it may read (ids). With none, it reads nothing.
+        connections (VersionViewConnections): The parts of connections it may use, by id: such as the catalogs of
+            `loamz-data`. Of a part that is not named it sees nothing.
         created_by (str):
         created_ms (int):
         instructions (str):
@@ -24,7 +29,7 @@ class VersionView:
         version (int):
     """
 
-    catalogs: list[str]
+    connections: VersionViewConnections
     created_by: str
     created_ms: int
     instructions: str
@@ -35,7 +40,7 @@ class VersionView:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        catalogs = self.catalogs
+        connections = self.connections.to_dict()
 
         created_by = self.created_by
 
@@ -55,7 +60,7 @@ class VersionView:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "catalogs": catalogs,
+                "connections": connections,
                 "created_by": created_by,
                 "created_ms": created_ms,
                 "instructions": instructions,
@@ -70,8 +75,10 @@ class VersionView:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.version_view_connections import VersionViewConnections
+
         d = dict(src_dict)
-        catalogs = cast(list[str], d.pop("catalogs"))
+        connections = VersionViewConnections.from_dict(d.pop("connections"))
 
         created_by = d.pop("created_by")
 
@@ -88,7 +95,7 @@ class VersionView:
         version = d.pop("version")
 
         version_view = cls(
-            catalogs=catalogs,
+            connections=connections,
             created_by=created_by,
             created_ms=created_ms,
             instructions=instructions,

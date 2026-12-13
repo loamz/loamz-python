@@ -65,7 +65,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Problem | StandingView]:
-    """What the caller is in the workspace, with or without Loamz Data.
+    """What the caller is in the workspace.
 
     Args:
         ws (str):
@@ -94,7 +94,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> Problem | StandingView | None:
-    """What the caller is in the workspace, with or without Loamz Data.
+    """What the caller is in the workspace.
 
     Args:
         ws (str):
@@ -118,7 +118,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Problem | StandingView]:
-    """What the caller is in the workspace, with or without Loamz Data.
+    """What the caller is in the workspace.
 
     Args:
         ws (str):
@@ -145,7 +145,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> Problem | StandingView | None:
-    """What the caller is in the workspace, with or without Loamz Data.
+    """What the caller is in the workspace.
 
     Args:
         ws (str):

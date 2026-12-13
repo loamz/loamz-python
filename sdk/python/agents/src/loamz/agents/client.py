@@ -19,6 +19,7 @@ import httpx
 
 from loamz.agents import events
 from loamz.agents._generated.models import (
+    AgentDefinitionConnections,
     EntryList,
     EntryView,
     NewAgent,
@@ -279,19 +280,25 @@ class Agent:
         *,
         instructions: str,
         tools: list[str] | None = None,
-        catalogs: list[str] | None = None,
+        connections: dict[str, list[str]] | None = None,
         knowledge: list[str] | None = None,
         skills: list[str] | None = None,
         publish: bool = False,
         workspace: str | None = None,
     ) -> Agent:
-        """Makes an agent (its first version), and publishes it to the workspace when asked."""
+        """Makes an agent (its first version), and publishes it to the workspace when asked.
+
+        `connections` says which parts of the workspace's connections it may use, by what their tools are named after:
+        `{"loamz-data": ["<catalog id>"]}`.
+        """
         ws = _workspace(workspace, client.workspace)
         body = NewAgent(
             instructions=instructions,
             name=name,
             tools=UNSET if tools is None else tools,
-            catalogs=UNSET if catalogs is None else catalogs,
+            connections=UNSET
+            if connections is None
+            else AgentDefinitionConnections.from_dict(connections),
             knowledge=UNSET if knowledge is None else knowledge,
             skills=UNSET if skills is None else skills,
         )

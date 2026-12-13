@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.agent_definition_connections import AgentDefinitionConnections
+
 
 T = TypeVar("T", bound="AgentDefinition")
 
@@ -17,14 +21,15 @@ class AgentDefinition:
 
     Attributes:
         instructions (str): What the agent is for and how it behaves.
-        catalogs (list[str] | Unset): The catalogs of Loamz Data it may read, by id.
+        connections (AgentDefinitionConnections | Unset): The parts of connections it may use, by id, under what the
+            connection's tools are named after: `{"loamz-data": ["<catalog>"]}`.
         knowledge (list[str] | Unset): The workspace collections the agent may search.
         skills (list[str] | Unset): Published workspace or built-in skills, by name. Saving pins their versions.
         tools (list[str] | Unset): The names of the tools it may use (see the tools list).
     """
 
     instructions: str
-    catalogs: list[str] | Unset = UNSET
+    connections: AgentDefinitionConnections | Unset = UNSET
     knowledge: list[str] | Unset = UNSET
     skills: list[str] | Unset = UNSET
     tools: list[str] | Unset = UNSET
@@ -33,9 +38,9 @@ class AgentDefinition:
     def to_dict(self) -> dict[str, Any]:
         instructions = self.instructions
 
-        catalogs: list[str] | Unset = UNSET
-        if not isinstance(self.catalogs, Unset):
-            catalogs = self.catalogs
+        connections: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.connections, Unset):
+            connections = self.connections.to_dict()
 
         knowledge: list[str] | Unset = UNSET
         if not isinstance(self.knowledge, Unset):
@@ -56,8 +61,8 @@ class AgentDefinition:
                 "instructions": instructions,
             }
         )
-        if catalogs is not UNSET:
-            field_dict["catalogs"] = catalogs
+        if connections is not UNSET:
+            field_dict["connections"] = connections
         if knowledge is not UNSET:
             field_dict["knowledge"] = knowledge
         if skills is not UNSET:
@@ -69,10 +74,17 @@ class AgentDefinition:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.agent_definition_connections import AgentDefinitionConnections
+
         d = dict(src_dict)
         instructions = d.pop("instructions")
 
-        catalogs = cast(list[str], d.pop("catalogs", UNSET))
+        _connections = d.pop("connections", UNSET)
+        connections: AgentDefinitionConnections | Unset
+        if isinstance(_connections, Unset):
+            connections = UNSET
+        else:
+            connections = AgentDefinitionConnections.from_dict(_connections)
 
         knowledge = cast(list[str], d.pop("knowledge", UNSET))
 
@@ -82,7 +94,7 @@ class AgentDefinition:
 
         agent_definition = cls(
             instructions=instructions,
-            catalogs=catalogs,
+            connections=connections,
             knowledge=knowledge,
             skills=skills,
             tools=tools,

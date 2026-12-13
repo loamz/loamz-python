@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+if TYPE_CHECKING:
+    from ..models.pinned_agent_connections import PinnedAgentConnections
+
 
 T = TypeVar("T", bound="PinnedAgent")
 
@@ -15,14 +19,15 @@ class PinnedAgent:
 
     Attributes:
         agent_id (str):
-        catalogs (list[str]): The catalogs it may read, by id.
+        connections (PinnedAgentConnections): The parts of connections it may use, such as the catalogs of `loamz-data`,
+            by id.
         name (str):
         tools (list[str]):
         version (int):
     """
 
     agent_id: str
-    catalogs: list[str]
+    connections: PinnedAgentConnections
     name: str
     tools: list[str]
     version: int
@@ -31,7 +36,7 @@ class PinnedAgent:
     def to_dict(self) -> dict[str, Any]:
         agent_id = self.agent_id
 
-        catalogs = self.catalogs
+        connections = self.connections.to_dict()
 
         name = self.name
 
@@ -44,7 +49,7 @@ class PinnedAgent:
         field_dict.update(
             {
                 "agent_id": agent_id,
-                "catalogs": catalogs,
+                "connections": connections,
                 "name": name,
                 "tools": tools,
                 "version": version,
@@ -55,10 +60,12 @@ class PinnedAgent:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.pinned_agent_connections import PinnedAgentConnections
+
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
-        catalogs = cast(list[str], d.pop("catalogs"))
+        connections = PinnedAgentConnections.from_dict(d.pop("connections"))
 
         name = d.pop("name")
 
@@ -68,7 +75,7 @@ class PinnedAgent:
 
         pinned_agent = cls(
             agent_id=agent_id,
-            catalogs=catalogs,
+            connections=connections,
             name=name,
             tools=tools,
             version=version,

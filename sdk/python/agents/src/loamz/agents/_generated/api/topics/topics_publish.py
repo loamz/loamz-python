@@ -88,7 +88,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: TopicMessage,
 ) -> Response[Problem | Published]:
-    """Publish a message to a topic. Every workflow that listens to it starts a run.
+    """Publish a message to a topic. Every always-on agent and workflow with a trigger on it hears it.
 
     Args:
         ws (str):
@@ -123,7 +123,7 @@ def sync(
     client: AuthenticatedClient | Client,
     body: TopicMessage,
 ) -> Problem | Published | None:
-    """Publish a message to a topic. Every workflow that listens to it starts a run.
+    """Publish a message to a topic. Every always-on agent and workflow with a trigger on it hears it.
 
     Args:
         ws (str):
@@ -153,7 +153,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: TopicMessage,
 ) -> Response[Problem | Published]:
-    """Publish a message to a topic. Every workflow that listens to it starts a run.
+    """Publish a message to a topic. Every always-on agent and workflow with a trigger on it hears it.
 
     Args:
         ws (str):
@@ -186,7 +186,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: TopicMessage,
 ) -> Problem | Published | None:
-    """Publish a message to a topic. Every workflow that listens to it starts a run.
+    """Publish a message to a topic. Every always-on agent and workflow with a trigger on it hears it.
 
     Args:
         ws (str):

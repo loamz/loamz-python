@@ -7,19 +7,33 @@ import httpx2
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.problem import Problem
+from ...models.session_kind_view import SessionKindView
 from ...models.session_list import SessionList
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     ws: str,
+    *,
+    kind: SessionKindView | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    json_kind: str | Unset = UNSET
+    if not isinstance(kind, Unset):
+        json_kind = kind.value
+
+    params["kind"] = json_kind
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/workspaces/{ws}/sessions".format(
             ws=quote(str(ws), safe=""),
         ),
+        "params": params,
     }
 
     return _kwargs
@@ -64,11 +78,13 @@ def sync_detailed(
     ws: str,
     *,
     client: AuthenticatedClient | Client,
+    kind: SessionKindView | Unset = UNSET,
 ) -> Response[Problem | SessionList]:
-    """The person's conversations in the workspace.
+    """The person's conversations in the workspace, or the always-on agents they may reach.
 
     Args:
         ws (str):
+        kind (SessionKindView | Unset): Whose a session is.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -80,6 +96,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         ws=ws,
+        kind=kind,
     )
 
     response = client.get_httpx_client().request(
@@ -93,11 +110,13 @@ def sync(
     ws: str,
     *,
     client: AuthenticatedClient | Client,
+    kind: SessionKindView | Unset = UNSET,
 ) -> Problem | SessionList | None:
-    """The person's conversations in the workspace.
+    """The person's conversations in the workspace, or the always-on agents they may reach.
 
     Args:
         ws (str):
+        kind (SessionKindView | Unset): Whose a session is.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -110,6 +129,7 @@ def sync(
     return sync_detailed(
         ws=ws,
         client=client,
+        kind=kind,
     ).parsed
 
 
@@ -117,11 +137,13 @@ async def asyncio_detailed(
     ws: str,
     *,
     client: AuthenticatedClient | Client,
+    kind: SessionKindView | Unset = UNSET,
 ) -> Response[Problem | SessionList]:
-    """The person's conversations in the workspace.
+    """The person's conversations in the workspace, or the always-on agents they may reach.
 
     Args:
         ws (str):
+        kind (SessionKindView | Unset): Whose a session is.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -133,6 +155,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         ws=ws,
+        kind=kind,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -144,11 +167,13 @@ async def asyncio(
     ws: str,
     *,
     client: AuthenticatedClient | Client,
+    kind: SessionKindView | Unset = UNSET,
 ) -> Problem | SessionList | None:
-    """The person's conversations in the workspace.
+    """The person's conversations in the workspace, or the always-on agents they may reach.
 
     Args:
         ws (str):
+        kind (SessionKindView | Unset): Whose a session is.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -162,5 +187,6 @@ async def asyncio(
         await asyncio_detailed(
             ws=ws,
             client=client,
+            kind=kind,
         )
     ).parsed

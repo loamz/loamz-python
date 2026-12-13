@@ -80,11 +80,13 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: NewSessionBody,
 ) -> Response[Problem | SessionView]:
-    """Start a conversation, with the plain assistant or with an agent of the workspace.
+    """Start a conversation, with the plain assistant or with an agent of the workspace; or make an always-
+    on agent.
 
     Args:
         ws (str):
-        body (NewSessionBody): What to start a conversation with. Both are optional.
+        body (NewSessionBody): What to start a session with. For a conversation everything is
+            optional; an always-on agent needs an agent and a title.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -112,11 +114,13 @@ def sync(
     client: AuthenticatedClient | Client,
     body: NewSessionBody,
 ) -> Problem | SessionView | None:
-    """Start a conversation, with the plain assistant or with an agent of the workspace.
+    """Start a conversation, with the plain assistant or with an agent of the workspace; or make an always-
+    on agent.
 
     Args:
         ws (str):
-        body (NewSessionBody): What to start a conversation with. Both are optional.
+        body (NewSessionBody): What to start a session with. For a conversation everything is
+            optional; an always-on agent needs an agent and a title.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -139,11 +143,13 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: NewSessionBody,
 ) -> Response[Problem | SessionView]:
-    """Start a conversation, with the plain assistant or with an agent of the workspace.
+    """Start a conversation, with the plain assistant or with an agent of the workspace; or make an always-
+    on agent.
 
     Args:
         ws (str):
-        body (NewSessionBody): What to start a conversation with. Both are optional.
+        body (NewSessionBody): What to start a session with. For a conversation everything is
+            optional; an always-on agent needs an agent and a title.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -169,11 +175,13 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: NewSessionBody,
 ) -> Problem | SessionView | None:
-    """Start a conversation, with the plain assistant or with an agent of the workspace.
+    """Start a conversation, with the plain assistant or with an agent of the workspace; or make an always-
+    on agent.
 
     Args:
         ws (str):
-        body (NewSessionBody): What to start a conversation with. Both are optional.
+        body (NewSessionBody): What to start a session with. For a conversation everything is
+            optional; an always-on agent needs an agent and a title.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
