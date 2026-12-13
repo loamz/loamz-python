@@ -82,9 +82,9 @@ def sync_detailed(
     """Start indexing the files of a volume folder: text and Markdown, and with a document reader PDF,
     Office, OpenDocument, HTML, CSV, JSON and images.
 
-     At most 2000 files of 20 MiB each. The answer is the job; ask for it to see how far it has got. A
-    file that cannot be read is left out and named; the others are indexed. A file whose text has not
-    changed is not indexed again.
+     At most 2000 files of 20 MiB each. The answer is the job; ask for it to see how far it has got.
+    Files are read side by side, with the rights of the caller. One that cannot be read is left out and
+    named; the others are indexed. A file whose text has not changed is not indexed again.
 
     Args:
         ws (str):
@@ -122,9 +122,9 @@ def sync(
     """Start indexing the files of a volume folder: text and Markdown, and with a document reader PDF,
     Office, OpenDocument, HTML, CSV, JSON and images.
 
-     At most 2000 files of 20 MiB each. The answer is the job; ask for it to see how far it has got. A
-    file that cannot be read is left out and named; the others are indexed. A file whose text has not
-    changed is not indexed again.
+     At most 2000 files of 20 MiB each. The answer is the job; ask for it to see how far it has got.
+    Files are read side by side, with the rights of the caller. One that cannot be read is left out and
+    named; the others are indexed. A file whose text has not changed is not indexed again.
 
     Args:
         ws (str):
@@ -157,9 +157,9 @@ async def asyncio_detailed(
     """Start indexing the files of a volume folder: text and Markdown, and with a document reader PDF,
     Office, OpenDocument, HTML, CSV, JSON and images.
 
-     At most 2000 files of 20 MiB each. The answer is the job; ask for it to see how far it has got. A
-    file that cannot be read is left out and named; the others are indexed. A file whose text has not
-    changed is not indexed again.
+     At most 2000 files of 20 MiB each. The answer is the job; ask for it to see how far it has got.
+    Files are read side by side, with the rights of the caller. One that cannot be read is left out and
+    named; the others are indexed. A file whose text has not changed is not indexed again.
 
     Args:
         ws (str):
@@ -195,9 +195,9 @@ async def asyncio(
     """Start indexing the files of a volume folder: text and Markdown, and with a document reader PDF,
     Office, OpenDocument, HTML, CSV, JSON and images.
 
-     At most 2000 files of 20 MiB each. The answer is the job; ask for it to see how far it has got. A
-    file that cannot be read is left out and named; the others are indexed. A file whose text has not
-    changed is not indexed again.
+     At most 2000 files of 20 MiB each. The answer is the job; ask for it to see how far it has got.
+    Files are read side by side, with the rights of the caller. One that cannot be read is left out and
+    named; the others are indexed. A file whose text has not changed is not indexed again.
 
     Args:
         ws (str):

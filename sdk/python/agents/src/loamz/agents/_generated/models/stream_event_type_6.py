@@ -15,12 +15,14 @@ T = TypeVar("T", bound="StreamEventType6")
 class StreamEventType6:
     """
     Attributes:
+        cached_tokens (int): The part of the input that the model provider still had from an earlier request.
         input_tokens (int):
         output_tokens (int):
         text (str):
         type_ (StreamEventType6Type):
     """
 
+    cached_tokens: int
     input_tokens: int
     output_tokens: int
     text: str
@@ -28,6 +30,8 @@ class StreamEventType6:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        cached_tokens = self.cached_tokens
+
         input_tokens = self.input_tokens
 
         output_tokens = self.output_tokens
@@ -40,6 +44,7 @@ class StreamEventType6:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "cached_tokens": cached_tokens,
                 "input_tokens": input_tokens,
                 "output_tokens": output_tokens,
                 "text": text,
@@ -52,6 +57,8 @@ class StreamEventType6:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
+        cached_tokens = d.pop("cached_tokens")
+
         input_tokens = d.pop("input_tokens")
 
         output_tokens = d.pop("output_tokens")
@@ -61,6 +68,7 @@ class StreamEventType6:
         type_ = StreamEventType6Type(d.pop("type"))
 
         stream_event_type_6 = cls(
+            cached_tokens=cached_tokens,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             text=text,

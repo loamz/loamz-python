@@ -8,15 +8,16 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
-T = TypeVar("T", bound="Decision")
+T = TypeVar("T", bound="ApprovalDecision")
 
 
 @_attrs_define
-class Decision:
+class ApprovalDecision:
     """
     Attributes:
         approve (bool):
-        comment (str | Unset):
+        comment (str | Unset): Why, at most 2000 characters. The answer of a workflow's approval step keeps it, for the
+            steps behind it to use.
     """
 
     approve: bool
@@ -47,13 +48,13 @@ class Decision:
 
         comment = d.pop("comment", UNSET)
 
-        decision = cls(
+        approval_decision = cls(
             approve=approve,
             comment=comment,
         )
 
-        decision.additional_properties = d
-        return decision
+        approval_decision.additional_properties = d
+        return approval_decision
 
     @property
     def additional_keys(self) -> list[str]:

@@ -132,7 +132,13 @@ def delta(text: str) -> dict[str, object]:
 
 
 def completed(text: str) -> dict[str, object]:
-    return {"type": "run.completed", "text": text, "input_tokens": 3, "output_tokens": 2}
+    return {
+        "type": "run.completed",
+        "text": text,
+        "input_tokens": 3,
+        "output_tokens": 2,
+        "cached_tokens": 1,
+    }
 
 
 START = {"type": "run.started", "run_id": "r1", "model": "m"}

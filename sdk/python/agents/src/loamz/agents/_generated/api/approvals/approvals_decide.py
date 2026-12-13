@@ -1,37 +1,51 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.approval_decision import ApprovalDecision
 from ...models.problem import Problem
-from ...models.waiting_list import WaitingList
 from ...types import Response
 
 
 def _get_kwargs(
     ws: str,
+    id: str,
+    *,
+    body: ApprovalDecision,
 ) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
-        "method": "get",
-        "url": "/api/v1/workspaces/{ws}/approvals".format(
+        "method": "post",
+        "url": "/api/v1/workspaces/{ws}/approvals/{id}".format(
             ws=quote(str(ws), safe=""),
+            id=quote(str(id), safe=""),
         ),
     }
 
+    _kwargs["json"] = body.to_dict()
+
+    headers["Content-Type"] = "application/json"
+
+    _kwargs["headers"] = headers
     return _kwargs
 
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Problem | WaitingList | None:
-    if response.status_code == 200:
-        response_200 = WaitingList.from_dict(response.json())
+) -> Any | Problem | None:
+    if response.status_code == 204:
+        response_204 = cast(Any, None)
+        return response_204
 
-        return response_200
+    if response.status_code == 400:
+        response_400 = Problem.from_dict(response.json())
+
+        return response_400
 
     if response.status_code == 401:
         response_401 = Problem.from_dict(response.json())
@@ -43,6 +57,11 @@ def _parse_response(
 
         return response_404
 
+    if response.status_code == 409:
+        response_409 = Problem.from_dict(response.json())
+
+        return response_409
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -51,7 +70,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx2.Response
-) -> Response[Problem | WaitingList]:
+) -> Response[Any | Problem]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -62,24 +81,33 @@ def _build_response(
 
 def sync_detailed(
     ws: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Problem | WaitingList]:
-    """The steps waiting for the caller to decide: in runs they started and in workflows they made.
+    body: ApprovalDecision,
+) -> Response[Any | Problem]:
+    """Approve or refuse.
+
+     Approving runs exactly the call that was asked about, once, or lets the workflow go on. A refused
+    step of a workflow fails, and the steps behind it are skipped.
 
     Args:
         ws (str):
+        id (str):
+        body (ApprovalDecision):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Problem | WaitingList]
+        Response[Any | Problem]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
+        id=id,
+        body=body,
     )
 
     response = client.get_httpx_client().request(
@@ -91,48 +119,66 @@ def sync_detailed(
 
 def sync(
     ws: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Problem | WaitingList | None:
-    """The steps waiting for the caller to decide: in runs they started and in workflows they made.
+    body: ApprovalDecision,
+) -> Any | Problem | None:
+    """Approve or refuse.
+
+     Approving runs exactly the call that was asked about, once, or lets the workflow go on. A refused
+    step of a workflow fails, and the steps behind it are skipped.
 
     Args:
         ws (str):
+        id (str):
+        body (ApprovalDecision):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Problem | WaitingList
+        Any | Problem
     """
 
     return sync_detailed(
         ws=ws,
+        id=id,
         client=client,
+        body=body,
     ).parsed
 
 
 async def asyncio_detailed(
     ws: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Problem | WaitingList]:
-    """The steps waiting for the caller to decide: in runs they started and in workflows they made.
+    body: ApprovalDecision,
+) -> Response[Any | Problem]:
+    """Approve or refuse.
+
+     Approving runs exactly the call that was asked about, once, or lets the workflow go on. A refused
+    step of a workflow fails, and the steps behind it are skipped.
 
     Args:
         ws (str):
+        id (str):
+        body (ApprovalDecision):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Problem | WaitingList]
+        Response[Any | Problem]
     """
 
     kwargs = _get_kwargs(
         ws=ws,
+        id=id,
+        body=body,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -142,25 +188,34 @@ async def asyncio_detailed(
 
 async def asyncio(
     ws: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Problem | WaitingList | None:
-    """The steps waiting for the caller to decide: in runs they started and in workflows they made.
+    body: ApprovalDecision,
+) -> Any | Problem | None:
+    """Approve or refuse.
+
+     Approving runs exactly the call that was asked about, once, or lets the workflow go on. A refused
+    step of a workflow fails, and the steps behind it are skipped.
 
     Args:
         ws (str):
+        id (str):
+        body (ApprovalDecision):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Problem | WaitingList
+        Any | Problem
     """
 
     return (
         await asyncio_detailed(
             ws=ws,
+            id=id,
             client=client,
+            body=body,
         )
     ).parsed

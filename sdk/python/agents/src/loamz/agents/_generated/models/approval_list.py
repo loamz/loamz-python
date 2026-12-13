@@ -7,20 +7,20 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.waiting_view import WaitingView
+    from ..models.approval import Approval
 
 
-T = TypeVar("T", bound="WaitingList")
+T = TypeVar("T", bound="ApprovalList")
 
 
 @_attrs_define
-class WaitingList:
+class ApprovalList:
     """
     Attributes:
-        items (list[WaitingView]):
+        items (list[Approval]):
     """
 
-    items: list[WaitingView]
+    items: list[Approval]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -41,22 +41,22 @@ class WaitingList:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.waiting_view import WaitingView
+        from ..models.approval import Approval
 
         d = dict(src_dict)
         items = []
         _items = d.pop("items")
         for items_item_data in _items:
-            items_item = WaitingView.from_dict(items_item_data)
+            items_item = Approval.from_dict(items_item_data)
 
             items.append(items_item)
 
-        waiting_list = cls(
+        approval_list = cls(
             items=items,
         )
 
-        waiting_list.additional_properties = d
-        return waiting_list
+        approval_list.additional_properties = d
+        return approval_list
 
     @property
     def additional_keys(self) -> list[str]:

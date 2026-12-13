@@ -13,20 +13,25 @@ T = TypeVar("T", bound="Published")
 class Published:
     """
     Attributes:
-        delivered (int): How many listeners the message was written for.
+        delivered (int): How many listeners it started something for; 0 when it was sent before.
+        id (str): The message's id here.
     """
 
     delivered: int
+    id: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         delivered = self.delivered
+
+        id = self.id
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
                 "delivered": delivered,
+                "id": id,
             }
         )
 
@@ -37,8 +42,11 @@ class Published:
         d = dict(src_dict)
         delivered = d.pop("delivered")
 
+        id = d.pop("id")
+
         published = cls(
             delivered=delivered,
+            id=id,
         )
 
         published.additional_properties = d

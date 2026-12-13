@@ -6,32 +6,23 @@ import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.answer import Answer
 from ...models.problem import Problem
 from ...types import Response
 
 
 def _get_kwargs(
     ws: str,
-    id: str,
-    *,
-    body: Answer,
+    run: str,
 ) -> dict[str, Any]:
-    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": "/api/v1/workspaces/{ws}/approvals/{id}".format(
+        "url": "/api/v1/workspaces/{ws}/workflow-runs/{run}/stop".format(
             ws=quote(str(ws), safe=""),
-            id=quote(str(id), safe=""),
+            run=quote(str(run), safe=""),
         ),
     }
 
-    _kwargs["json"] = body.to_dict()
-
-    headers["Content-Type"] = "application/json"
-
-    _kwargs["headers"] = headers
     return _kwargs
 
 
@@ -41,11 +32,6 @@ def _parse_response(
     if response.status_code == 204:
         response_204 = cast(Any, None)
         return response_204
-
-    if response.status_code == 400:
-        response_400 = Problem.from_dict(response.json())
-
-        return response_400
 
     if response.status_code == 401:
         response_401 = Problem.from_dict(response.json())
@@ -81,20 +67,16 @@ def _build_response(
 
 def sync_detailed(
     ws: str,
-    id: str,
+    run: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Answer,
 ) -> Response[Any | Problem]:
-    """Answer what an agent asks before it goes on.
-
-     Approving runs exactly the call that was asked about, once. The agent goes on, and its answer comes
-    on the conversation's stream.
+    """Stop a run that is going: its steps that have not ended are skipped, and what its agents are doing
+    is stopped.
 
     Args:
         ws (str):
-        id (str):
-        body (Answer):
+        run (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -106,8 +88,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         ws=ws,
-        id=id,
-        body=body,
+        run=run,
     )
 
     response = client.get_httpx_client().request(
@@ -119,20 +100,16 @@ def sync_detailed(
 
 def sync(
     ws: str,
-    id: str,
+    run: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Answer,
 ) -> Any | Problem | None:
-    """Answer what an agent asks before it goes on.
-
-     Approving runs exactly the call that was asked about, once. The agent goes on, and its answer comes
-    on the conversation's stream.
+    """Stop a run that is going: its steps that have not ended are skipped, and what its agents are doing
+    is stopped.
 
     Args:
         ws (str):
-        id (str):
-        body (Answer):
+        run (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -144,28 +121,23 @@ def sync(
 
     return sync_detailed(
         ws=ws,
-        id=id,
+        run=run,
         client=client,
-        body=body,
     ).parsed
 
 
 async def asyncio_detailed(
     ws: str,
-    id: str,
+    run: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Answer,
 ) -> Response[Any | Problem]:
-    """Answer what an agent asks before it goes on.
-
-     Approving runs exactly the call that was asked about, once. The agent goes on, and its answer comes
-    on the conversation's stream.
+    """Stop a run that is going: its steps that have not ended are skipped, and what its agents are doing
+    is stopped.
 
     Args:
         ws (str):
-        id (str):
-        body (Answer):
+        run (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -177,8 +149,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         ws=ws,
-        id=id,
-        body=body,
+        run=run,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -188,20 +159,16 @@ async def asyncio_detailed(
 
 async def asyncio(
     ws: str,
-    id: str,
+    run: str,
     *,
     client: AuthenticatedClient | Client,
-    body: Answer,
 ) -> Any | Problem | None:
-    """Answer what an agent asks before it goes on.
-
-     Approving runs exactly the call that was asked about, once. The agent goes on, and its answer comes
-    on the conversation's stream.
+    """Stop a run that is going: its steps that have not ended are skipped, and what its agents are doing
+    is stopped.
 
     Args:
         ws (str):
-        id (str):
-        body (Answer):
+        run (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -214,8 +181,7 @@ async def asyncio(
     return (
         await asyncio_detailed(
             ws=ws,
-            id=id,
+            run=run,
             client=client,
-            body=body,
         )
     ).parsed

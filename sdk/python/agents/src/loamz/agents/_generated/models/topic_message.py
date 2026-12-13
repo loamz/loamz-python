@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -16,25 +16,30 @@ class TopicMessage:
     """
     Attributes:
         body (Any | Unset): The message itself: any JSON. A workflow that listens gets it as `{{ input }}`.
-        kind (str | Unset): What happened, in a few words (`order.created`).
+        id (None | str | Unset): The sender's own id for it, at most 128 characters. Sending the same id to a topic
+            again changes nothing.
     """
 
     body: Any | Unset = UNSET
-    kind: str | Unset = UNSET
+    id: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         body = self.body
 
-        kind = self.kind
+        id: None | str | Unset
+        if isinstance(self.id, Unset):
+            id = UNSET
+        else:
+            id = self.id
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
         if body is not UNSET:
             field_dict["body"] = body
-        if kind is not UNSET:
-            field_dict["kind"] = kind
+        if id is not UNSET:
+            field_dict["id"] = id
 
         return field_dict
 
@@ -43,11 +48,18 @@ class TopicMessage:
         d = dict(src_dict)
         body = d.pop("body", UNSET)
 
-        kind = d.pop("kind", UNSET)
+        def _parse_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        id = _parse_id(d.pop("id", UNSET))
 
         topic_message = cls(
             body=body,
-            kind=kind,
+            id=id,
         )
 
         topic_message.additional_properties = d

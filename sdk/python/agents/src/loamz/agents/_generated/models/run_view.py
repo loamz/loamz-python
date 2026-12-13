@@ -7,6 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
+    from ..models.approval import Approval
     from ..models.step_view import StepView
 
 
@@ -17,17 +18,19 @@ T = TypeVar("T", bound="RunView")
 class RunView:
     """
     Attributes:
+        approvals (list[Approval]): What in it waits for the caller to decide.
         created_ms (int):
         finished_ms (int):
         id (str):
         started_by (str):
-        state (str): `running`, `succeeded`, `failed` or `cancelled`.
+        state (str): `running`, `succeeded`, `failed` or `stopped`.
         steps (list[StepView]):
         version (int):
         workflow_id (str):
         workflow_name (str):
     """
 
+    approvals: list[Approval]
     created_ms: int
     finished_ms: int
     id: str
@@ -40,6 +43,11 @@ class RunView:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        approvals = []
+        for approvals_item_data in self.approvals:
+            approvals_item = approvals_item_data.to_dict()
+            approvals.append(approvals_item)
+
         created_ms = self.created_ms
 
         finished_ms = self.finished_ms
@@ -65,6 +73,7 @@ class RunView:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "approvals": approvals,
                 "created_ms": created_ms,
                 "finished_ms": finished_ms,
                 "id": id,
@@ -81,9 +90,17 @@ class RunView:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.approval import Approval
         from ..models.step_view import StepView
 
         d = dict(src_dict)
+        approvals = []
+        _approvals = d.pop("approvals")
+        for approvals_item_data in _approvals:
+            approvals_item = Approval.from_dict(approvals_item_data)
+
+            approvals.append(approvals_item)
+
         created_ms = d.pop("created_ms")
 
         finished_ms = d.pop("finished_ms")
@@ -108,6 +125,7 @@ class RunView:
         workflow_name = d.pop("workflow_name")
 
         run_view = cls(
+            approvals=approvals,
             created_ms=created_ms,
             finished_ms=finished_ms,
             id=id,
